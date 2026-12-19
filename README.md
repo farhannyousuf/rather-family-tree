@@ -1,6 +1,6 @@
-# Qom-i-ITOO Vessu
+# The Rather Family
 
-Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India.
+An interactive family tree for the Rather family.
 
 ## How it works
 

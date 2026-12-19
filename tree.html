@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F66B0">
-<title>Qom-i-ITOO Vessu family tree</title>
+<title>The Rather Family · Family tree</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Qom-i-ITOO Vessu family tree">
-<meta property="og:description" content="Find your relatives in the Itoo Kram family tree and help complete it.">
-<meta property="og:image" content="https://aijazitou.github.io/itoo-kram-vessu-dev/icons/share.jpg">
+<meta property="og:title" content="The Rather Family">
+<meta property="og:description" content="Explore the Rather family tree and preserve the family's history.">
+<meta property="og:image" content="share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,14 +17,13 @@
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Qom-i-ITOO">
-<style id="dev-colour">:root{--deep:#1F66B0;--deep-2:#154A82}.hero{background:linear-gradient(165deg,#154A82,#1F66B0 55%,#2F7FC9)}.hero .av .dot{border-color:#1F66B0}</style>
+<meta name="apple-mobile-web-app-title" content="Rather Family">
 </head>
 <body data-view="list">
 <div class="app">
   <header class="topbar">
     <button class="iconbtn back" id="back" aria-label="Back to family list"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="brand-title"><h1>Qom-i-ITOO Vessu<small id="count"></small></h1></div>
+    <div class="brand-title"><h1>The Rather Family<small id="count"></small></h1></div>
     <div class="crumb" id="crumb"></div>
     <button class="iconbtn listbtn" id="listBtn" aria-label="Search for anyone in the family"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
     <button class="iconbtn" id="home" aria-label="Go to the home page"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6-5 0 3.500 2.500 5 6 5z"/></svg></button>
@@ -153,7 +152,7 @@
     <button class="btn ghost" type="button" id="mNews">What’s new</button>
     <button class="btn ghost" type="button" id="mNewP">New in the tree</button>
     <button class="btn ghost" type="button" id="mMe">Find myself</button>
-    <button class="btn ghost" type="button" id="mHome" hidden>Go to Mugi Itoo</button>
+    <button class="btn ghost" type="button" id="mHome" hidden>Go to the family founder</button>
     <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
     <p class="visitor-only" id="visNote"></p>
@@ -184,11 +183,11 @@ function cleanLinks(){ // drop links that point to missing people
 /* ================= data lives in the repository: data/tree.json =================
    Everyone reads the published file. Only the admin (who has pasted a GitHub access token
    into this browser) can save: each save becomes a commit that updates data/tree.json. */
-const REPO={owner:'aijazitou',repo:'itoo-kram-vessu-dev',branch:'main',path:'data/tree.json'};
+const REPO={owner:'farhannyousuf',repo:'rather-family-tree',branch:'main',path:'data/tree.json'};
 const API=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
-const TOKEN_KEY='itoo-dev-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-dev-admin-key', MEMBER_KEY='itoo-dev-member';
+const TOKEN_KEY='rather-admin-token', OLD_KEY='rather-family-tree-v1', KEY_KEY='rather-admin-key', MEMBER_KEY='rather-member';
 /* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
-const WORKER_URL='https://itoo-suggestions-dev.nvr4getmi.workers.dev/';
+const WORKER_URL='';
 let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
@@ -286,7 +285,7 @@ async function api(path,{method='POST',body,admin=false}={}){
 /* saving: one commit per save, newest data always wins */
 let dirty=false, chain=Promise.resolve();
 const b64=str=>{const by=new TextEncoder().encode(str);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
-const serialize=(list=P)=>'{\n"app":"itoo-family-tree","version":1,"updated":"'+new Date().toISOString()+'",\n"people":[\n'+list.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n';
+const serialize=(list=P)=>'{\n"app":"rather-family-tree","version":1,"updated":"'+new Date().toISOString()+'",\n"people":[\n'+list.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n';
 /* Merge by person. base = how the people were when this page last read the file, mine = what this page has now,
    remote = the file on GitHub now. A person only one side changed is taken from that side. A person both sides
    changed in different ways is a conflict, and so is a link to someone who is no longer there. */
@@ -450,7 +449,7 @@ function genMap(){
   return g;
 }
 const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
-const HOME_ID='p109'; /* Mugi Itoo: the page the site opens on */
+const HOME_ID='p1'; /* The family founder: the page the site opens on */
 const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
 let toastT;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -553,7 +552,7 @@ function alignKids(){
 }
 
 /* WhatsApp opens with a short message and the link to this person's page. No years or other details. */
-const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in the Qom-i-ITOO Vessu family tree:\n'+location.origin+location.pathname+'#/p/'+encodeURIComponent(p.id));
+const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in The Rather Family family tree:\n'+location.origin+location.pathname+'#/p/'+encodeURIComponent(p.id));
 function renderPerson(p){
   const par=p.parents.map(i=>BY[i]).filter(Boolean);
   const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
@@ -576,7 +575,7 @@ function renderPerson(p){
 /* ================= routing ================= */
 const isWide=()=>matchMedia('(min-width:900px)').matches;
 const detail=document.getElementById('detail');
-const startId=()=>BY[HOME_ID]?HOME_ID:rootId();   /* Mugi Itoo */
+const startId=()=>BY[HOME_ID]?HOME_ID:rootId();   /* Family founder */
 const meRaw=()=>{try{return localStorage.getItem(ME_KEY)}catch(e){return null}};
 const myId=()=>{const v=meRaw();return v&&BY[v]?v:''};
 const homeId=()=>myId()||startId();
@@ -592,14 +591,14 @@ function route(){
     const p=BY[id];
     detail.innerHTML=renderPerson(p);
     document.getElementById('crumb').innerHTML=`<b>${esc(p.name)}</b>`;
-    document.title=p.name+' · Qom-i-ITOO Vessu';
+    document.title=p.name+' · The Rather Family';
     detail.scrollTop=0;scrollTo(0,0);
     alignKids();
     const fw=document.getElementById('ftwrap'),me=fw&&fw.querySelector('.me');
     if(me){const f=fw.getBoundingClientRect(),m=me.getBoundingClientRect();fw.scrollLeft+=m.left+m.width/2-(f.left+f.width/2)}
   }else{
     detail.innerHTML=isWide()?`<div class="welcome"><div><b>Start your family tree</b>Add the first person from the list on the left.</div></div>`:'';
-    document.title='Qom-i-ITOO Vessu family tree';
+    document.title='The Rather Family · Family tree';
   }
 }
 function go(id){ if(location.hash==='#/p/'+id) route(); else location.hash='#/p/'+id }
@@ -825,7 +824,7 @@ document.getElementById('menuBtn').onclick=()=>menu.showModal();
 menu.querySelector('[data-close]').onclick=()=>menu.close();
 document.getElementById('mExport').onclick=()=>{
   if(!isAdmin())return;
-  const blob=new Blob([JSON.stringify({app:'itoo-family-tree',version:1,people:P},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'rather-family-tree',version:1,people:P},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='family-tree-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
