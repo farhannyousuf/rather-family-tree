@@ -1,73 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
+<title>Family tree</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F66B0">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Rather Family">
-<title>The Rather Family · Family Tree</title>
-<meta name="description" content="Explore the Rather family tree, find relatives and help preserve the family's history.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="The Rather Family">
-<meta property="og:description" content="Explore the Rather family tree and help preserve the family's history.">
-<meta property="og:image" content="share.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#A53410">
 <style>
-*{box-sizing:border-box;margin:0}
-body{
-  min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
-  padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));
-  font-family:'Figtree','Segoe UI',system-ui,sans-serif;color:#fff;line-height:1.5;
-  background:radial-gradient(120% 90% at 50% 0%,#D2581A 0%,#A53410 55%,#7C230A 100%);
-}
-main{width:100%;max-width:560px;text-align:center}
-.leaf{width:min(38vw,156px);height:auto;display:block;margin:0 auto 14px;filter:drop-shadow(0 14px 22px rgba(60,15,0,.35))}
-h1{font:700 clamp(2rem,8.5vw,3.2rem)/1.05 'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;letter-spacing:-.01em}
-.sub{margin-top:8px;font-size:clamp(1rem,4.2vw,1.25rem);font-weight:500;color:#FFE3B8}
-.about{margin:16px auto 0;max-width:46ch;font-size:1rem;color:#FFF3E6}
-.cta{
-  display:flex;align-items:center;justify-content:center;width:100%;max-width:380px;margin:22px auto 0;
-  min-height:58px;padding:0 26px;border-radius:20px;background:#fff;color:#A53410;text-decoration:none;
-  font:700 1.25rem 'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
-  box-shadow:0 0 0 5px rgba(255,255,255,.28),0 14px 30px rgba(60,15,0,.35);
-  transition:transform .15s,box-shadow .15s;
-}
-.cta:hover{transform:translateY(-2px);box-shadow:0 0 0 7px rgba(255,255,255,.35),0 18px 34px rgba(60,15,0,.4)}
-.cta:focus-visible{outline:4px solid #F2A22E;outline-offset:5px}
-.invite{margin:18px auto 0;max-width:46ch;padding:15px 18px;border-radius:18px;background:rgba(255,255,255,.14);font-size:1rem}
-.invite b{display:block;font:700 1.1rem 'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;margin-bottom:4px}
-.note{margin-top:14px;font-size:.88rem;color:#FFD9B0}
-[hidden]{display:none!important}
-.cta.save{background:rgba(255,255,255,.14);color:#fff;border:2px solid #fff;box-shadow:none;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.cta{transition:none}}
-</style>
-</head>
-<body>
-<main>
-  <svg class="leaf" viewBox="0 0 200 220" role="img" aria-label="Autumn chinar leaf">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7B733"/><stop offset=".55" stop-color="#EE6A1E"/><stop offset="1" stop-color="#C23A12"/></linearGradient></defs>
-    <path d="M100 8C108 30 112 42 122 52 134 44 146 38 160 30 158 52 156 66 150 82 166 80 180 78 194 76 186 92 176 102 164 112 172 122 180 128 190 134 170 140 156 142 140 140 142 150 144 160 146 172 130 168 116 160 104 150L104 196C104 206 100 214 96 214 96 206 96 200 96 196L96 150C84 160 70 168 54 172 56 160 58 150 60 140 44 142 30 140 10 134 20 128 28 122 36 112 24 102 14 92 6 76 20 78 34 80 50 82 44 66 42 52 40 30 54 38 66 44 78 52 88 42 92 30 100 8Z" fill="url(#g)"/>
-    <g stroke="#8F2A0B" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55"><path d="M100 196V60"/><path d="M100 150L52 104"/><path d="M100 150L148 104"/><path d="M100 120L66 70"/><path d="M100 120L134 70"/></g>
-  </svg>
-
-  <h1>The Rather Family</h1>
-  <p class="sub">Our family, our history, our story</p>
-
-  <p class="about">Find your parents, brothers and sisters, spouses and children, and follow the family back through the generations. Tap anyone in the tree to open their page.</p>
-
-  <a class="cta" href="tree.html">View the family tree</a>
-
-  <button class="cta save" type="button" data-install hidden>Save as an app</button>
-  <p class="invite" data-installed-only><b>Help complete the tree</b>Add missing relatives, correct names and places, and preserve the stories the family remembers.</p>
-
-  <p class="note">Created and maintained by the Rather family.</p>
-</main>
-<script src="install.js"></script>
-</body>
-</html>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fbf6f1;color:#2b1d16;font:17px/1.6 Georgia,'Times New Roman',serif;text-align:center}
+.box{max-width:520px;padding:32px 22px}h1{font-size:2rem;margin:.2em 0;color:#a53410}p{color:#6b5a50}
+a.btn{display:inline-block;background:#a53410;color:#fff;text-decoration:none;border-radius:10px;padding:12px 22px;margin-top:10px}
+.help{margin-top:28px;padding:16px;border:1px solid #d9c9bd;border-radius:12px;background:#fff}.help b{color:#2b1d16}
+@media(prefers-color-scheme:dark){body{background:#1d1612;color:#f3e8e0}p{color:#b3a094}h1{color:#e8693a}.help{background:#2a201a;border-color:#4a3a30}.help b{color:#f3e8e0}a.btn{background:#e8693a}}
+</style></head><body>
+<div class="box">
+<h1 id="t">Family tree</h1>
+<p id="s"></p>
+<p>Find your parents, brothers and sisters, spouses and children, and follow the family back through the generations. Tap anyone in the tree to open their page.</p>
+<a class="btn" href="tree.html">View the family tree</a>
+<div class="help"><b>Help us complete the tree</b><p style="margin:.4em 0 0">Add the people who are missing, correct names and places, and write down what the family remembers about them.</p></div>
+</div>
+<script src="config.js"></script>
+<script>var C=window.FAMILY||{};document.getElementById('t').textContent=C.title||'Family tree';document.getElementById('s').textContent=C.subtitle||'';document.title=C.title||'Family tree';</script>
+</body></html>

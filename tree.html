@@ -1,1567 +1,196 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
+<title>Family tree</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F66B0">
-<title>The Rather Family · Family tree</title>
-<meta property="og:type" content="website">
-<meta property="og:title" content="The Rather Family">
-<meta property="og:description" content="Explore the Rather family tree and preserve the family's history.">
-<meta property="og:image" content="share.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Rather Family">
-</head>
-<body data-view="list">
-<div class="app">
-  <header class="topbar">
-    <button class="iconbtn back" id="back" aria-label="Back to family list"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="brand-title"><h1>The Rather Family<small id="count"></small></h1></div>
-    <div class="crumb" id="crumb"></div>
-    <button class="iconbtn listbtn" id="listBtn" aria-label="Search for anyone in the family"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
-    <button class="iconbtn" id="home" aria-label="Go to the home page"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6-5 0 3.500 2.500 5 6 5z"/></svg></button>
-    <button class="iconbtn" id="menuBtn" aria-label="Open menu: backup, restore and reset"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
-  </header>
-
-
-  <aside class="list-pane" aria-label="Everyone in the family">
-    <div class="search">
-      <label>
-      <input id="q" type="search" placeholder="Search by name" autocomplete="off" aria-label="Search by name"></label>
-    </div>
-    <div id="sampleNote"></div>
-    <div class="listwrap" id="list"></div>
-    <div class="addbar edit-ui" id="addbar" hidden><button class="btn primary wide" id="addPerson" type="button">+ Add the first person</button></div>
-  </aside>
-
-  <main class="detail-pane" id="detail" aria-live="polite"></main>
-</div>
-
-<dialog id="editor" aria-labelledby="edTitle"></dialog>
-<dialog id="editMenu" aria-labelledby="emTitle">
-  <div class="dhead"><h2 id="emTitle">Edit</h2><button class="dclose" type="button" id="emClose" aria-label="Close">×</button></div>
-  <div class="menuitems" id="emItems"></div>
-</dialog>
-<dialog id="picker" aria-labelledby="pkTitle">
-  <div class="dhead"><h2 id="pkTitle">Choose a person</h2><button class="dclose" type="button" id="pkClose" aria-label="Close">×</button></div>
-  <div class="pk-search"><input id="pkQ" type="search" placeholder="Type a name" autocomplete="off" aria-label="Type a name"></div>
-  <p class="pk-hint" id="pkHint"></p>
-  <p class="err pk-err" id="pkErr" role="alert"></p>
-  <div class="dbody pk-list" id="pkList"></div>
-  <div class="dfoot" id="pkFoot"><button class="btn ghost" type="button" id="pkAll">Select all</button><button class="btn primary" type="button" id="pkAdd">Add</button><button class="btn primary" type="button" id="pkNew"></button></div>
-  <div class="dfoot" id="pkSkipBar" hidden><button class="btn ghost" type="button" id="pkSkip"></button></div>
-</dialog>
-<dialog id="guestDlg" aria-labelledby="gdTitle">
-  <form novalidate>
-    <div class="dhead"><h2 id="gdTitle">Your name</h2></div>
-    <div class="dbody">
-      <p class="linknote">The admin sees your name with your suggestion, so they know who sent it. Nothing changes in the tree until the admin approves it.</p>
-      <div class="fld"><label for="gdName">Your name</label><input id="gdName" type="text" autocomplete="name" maxlength="60"></div>
-      <p class="err" id="gdErr" role="alert"></p>
-    </div>
-    <div class="dfoot"><button class="btn ghost" type="button" id="gdCancel">Cancel</button><button class="btn primary" type="submit">Send for approval</button></div>
-  </form>
-</dialog>
-<dialog id="choiceDlg" aria-labelledby="chTitle">
-  <div class="dhead"><h2 id="chTitle"></h2></div>
-  <div class="dbody"><p id="chMsg"></p></div>
-  <div class="dfoot" id="chBtns"></div>
-</dialog>
-<dialog id="adminDlg" aria-labelledby="adTitle"><form novalidate>
-  <div class="dhead"><h2 id="adTitle">Admin sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody">
-    <p class="linknote">Paste your GitHub access token. It stays in this browser only and lets this site save changes to the family tree. Never share it with anyone.</p>
-    <div class="fld"><label for="adToken">GitHub access token</label><input id="adToken" type="password" autocomplete="off" spellcheck="false"></div>
-    <div class="fld"><label for="adKey">Suggestions key (optional)</label><input id="adKey" type="password" autocomplete="off" spellcheck="false"><small>The key you set as ADMIN_KEY in Cloudflare. It lets you review suggestions and manage member codes. Leave the token empty if you are already signed in and only want to add the key.</small></div>
-    <p class="err" id="adErr" role="alert"></p>
-  </div>
-  <div class="dfoot"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Sign in</button></div>
-</form></dialog>
-<dialog id="memberDlg" aria-labelledby="mbTitle"><form novalidate>
-  <div class="dhead"><h2 id="mbTitle">Member sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody">
-    <p class="linknote">Enter the personal code the family admin gave you. After that you can suggest new people and changes. The admin checks each one before it appears in the tree.</p>
-    <div class="fld"><label for="mbCode">Your code</label><input id="mbCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="For example K7M2P-9QXAB"></div>
-    <p class="err" id="mbErr" role="alert"></p>
-  </div>
-  <div class="dfoot"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Sign in</button></div>
-</form></dialog>
-<dialog id="reviewDlg" aria-labelledby="rvTitle">
-  <div class="dhead"><h2 id="rvTitle">Suggestions waiting</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody" id="rvList"></div>
-</dialog>
-<dialog id="histDlg" aria-labelledby="hsTitle">
-  <div class="dhead"><h2 id="hsTitle">My changes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody" id="hsList"></div>
-</dialog>
-<dialog id="relDlg" aria-labelledby="relTitle">
-  <div class="dhead"><h2 id="relTitle">How are we related?</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody">
-    <div class="fld"><label for="rel0">First person</label><input id="rel0" type="search" autocomplete="off" placeholder="Type a name"><div class="rel-list" id="relList0"></div></div>
-    <div class="fld"><label for="rel1">Second person</label><input id="rel1" type="search" autocomplete="off" placeholder="Type a name"><div class="rel-list" id="relList1"></div></div>
-    <div id="relOut" aria-live="polite"></div>
-  </div>
-</dialog>
-<dialog id="newsDlg" aria-labelledby="nwTitle">
-  <div class="dhead"><h2 id="nwTitle">What’s new</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody" id="nwList"></div>
-</dialog>
-<dialog id="newPDlg" aria-labelledby="npTitle">
-  <div class="dhead"><h2 id="npTitle">New in the tree</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody" id="npList"></div>
-</dialog>
-<dialog id="codesDlg" aria-labelledby="cdTitle">
-  <div class="dhead"><h2 id="cdTitle">Member codes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody">
-    <p class="linknote">Give each family member their own code. They enter it under “Member sign-in” in the menu. Remove a code to stop that person sending suggestions.</p>
-    <div id="cdList"></div>
-  </div>
-  <form id="cdForm" class="dfoot" novalidate>
-      <div class="fld"><label for="cdName">Add a member</label><input id="cdName" type="text" autocomplete="off" placeholder="Their name"></div>
-      <button class="btn primary wide" type="submit">Create a code</button>
-      <p class="err" id="cdErr" role="alert"></p>
-    </form>
-</dialog>
-<dialog id="menu" aria-labelledby="menuTitle">
-  <div class="dhead"><h2 id="menuTitle">Menu</h2><button class="dclose" type="button" data-close aria-label="Close menu">×</button></div>
-  <div class="menuitems">
-    <button class="btn ghost" type="button" id="mInstall" data-install hidden>Save as an app</button>
-    <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
-    <button class="btn ghost" type="button" id="mGuestName" hidden>Change my name</button>
-    <button class="btn ghost" type="button" id="mMine" hidden>My changes</button>
-    <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
-    <button class="btn ghost" type="button" id="mAdminIn">Admin sign-in</button>
-    <button class="btn ghost" type="button" id="mReview" hidden>Review suggestions</button>
-    <button class="btn ghost" type="button" id="mHistory" hidden>Approved suggestions</button>
-    <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
-    <button class="btn ghost admin-only" type="button" id="mExport">Download a backup file</button>
-    <button class="btn ghost admin-only" type="button" id="mImport">Load a backup file</button>
-    <button class="btn ghost" type="button" id="mLocal" hidden>Use changes saved in this browser</button>
-    <button class="btn ghost" type="button" id="mEmpty" hidden>Start an empty tree</button>
-    <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
-    <button class="btn ghost" type="button" id="mAdminKey" hidden>Suggestions key</button>
-    <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
-    <button class="btn ghost" type="button" id="mRel">How are we related?</button>
-    <button class="btn ghost" type="button" id="mNews">What’s new</button>
-    <button class="btn ghost" type="button" id="mNewP">New in the tree</button>
-    <button class="btn ghost" type="button" id="mMe">Find myself</button>
-    <button class="btn ghost" type="button" id="mHome" hidden>Go to the family founder</button>
-    <a class="btn ghost" href="index.html">About this site</a>
-    <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
-    <p class="visitor-only" id="visNote"></p>
-    <p class="version" id="verNote"></p>
-  </div>
-</dialog>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
-<div id="toast" role="status" aria-live="polite"></div>
-
+<meta name="theme-color" content="#C44716">
+<style>
+:root{--bg:#fbf6f1;--card:#fff;--ink:#2b1d16;--mute:#7a6a60;--acc:#a53410;--line:#d9c9bd;--m:#e8f0fa;--f:#fbe9ee;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1612;--card:#2a201a;--ink:#f3e8e0;--mute:#b3a094;--acc:#e8693a;--line:#4a3a30;--m:#22303f;--f:#40262e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,'Times New Roman',serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:#a53410;color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:1.1rem;margin:0}header small{display:block;opacity:.85;font-size:.72rem}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:6px 12px}
+header .btn{background:#fff3}
+main{max-width:760px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.bar input{flex:1;min-width:140px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+label{display:block;margin-top:10px;font-size:.85rem;color:var(--mute)}
+.tree,.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}
+.tree{padding-left:0;border:0}.tree li{margin:8px 0}
+.couple{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.p{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;border-left:5px solid var(--line)}
+.p.M{border-left-color:#4a82c4;background:var(--m)}.p.F{border-left-color:#d0527a;background:var(--f)}
+.p small{display:block;color:var(--mute);font-size:.75rem}.amp{color:var(--mute)}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(540px,94vw);max-height:90vh;padding:18px}
+dialog::backdrop{background:#0008}dialog h2{margin:0 0 6px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row .btn{flex:1}
+.facts p{margin:.2em 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.empty{text-align:center;color:var(--mute);padding:30px}.err{color:var(--acc);min-height:1.2em}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--card)}
+.box small{color:var(--mute)}
+</style></head><body>
+<header><div><h1 id="ttl">Family tree</h1><small id="who"></small></div><button class="btn" id="menuBtn">Menu</button></header>
+<main id="app"><p class="empty">Loading…</p></main>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
 <script>
-/* ================= storage ================= */
-const THIS_YEAR=new Date().getFullYear();
-const yr=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:null};
-function norm(p){
-  return {id:String(p.id), name:String(p.name||'Unnamed'), g:p.g==='f'?'f':'m',
-    born:yr(p.born), died:yr(p.died), deceased:p.deceased!=null?!!p.deceased:p.died!=null,
-    parents:Array.isArray(p.parents)?p.parents.filter(Boolean):[],
-    spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
-    bio:String(p.bio||''), photo:p.photo||null,
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
-}
-let P=[], isSample=false, BY={};
-function reindex(){BY=Object.fromEntries(P.map(p=>[p.id,p]))}
-function cleanLinks(){ // drop links that point to missing people
-  P.forEach(p=>{p.parents=p.parents.filter(i=>BY[i]&&i!==p.id).slice(0,2);p.spouses=[...new Set(p.spouses.filter(i=>BY[i]&&i!==p.id))]});
-}
-
-/* ================= data lives in the repository: data/tree.json =================
-   Everyone reads the published file. Only the admin (who has pasted a GitHub access token
-   into this browser) can save: each save becomes a commit that updates data/tree.json. */
-const REPO={owner:'farhannyousuf',repo:'rather-family-tree',branch:'main',path:'data/tree.json'};
-const API=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
-const TOKEN_KEY='rather-admin-token', OLD_KEY='rather-family-tree-v1', KEY_KEY='rather-admin-key', MEMBER_KEY='rather-member';
-/* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
-const WORKER_URL='';
-let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
-let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
-let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
-const isAdmin=()=>!!token;
-const VERSION='2.11.0'; /* shown at the bottom of the menu: change it at every release */
-
-/* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
-   A note shows only once VERSION has reached its number. */
-const NEWS=[
-	{v:'2.11.0',date:'18 December 2026',all:['You can now see who was added recently: open “New in the tree” in the menu.']},
-	{v:'2.10.0',date:'15 December 2026',all:['You no longer need to sign in to edit the tree. Open a person, tap Edit and send your change. The admin checks it before it appears.']},
-	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
-	  {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.']},
-];
-const ME_KEY=MEMBER_KEY+'-me';   /* who this browser's person is: a person id, or '-' when they chose "Not now" */
-const OPENED_WITH_LINK=location.hash.length>2;   /* opened from a shared link: the question waits for the next visit */
-const NEWS_KEY=MEMBER_KEY+'-news';   /* built from MEMBER_KEY, so dev and live stay apart */
-let newsSeen='';try{newsSeen=localStorage.getItem(NEWS_KEY)||''}catch(e){}
-const newer=(a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})>0;
-function myNews(){
-  const roles=['all',...(isAdmin()?['edit','admin']:member?['edit','member']:[])];
-  return NEWS.filter(n=>!newer(n.v,VERSION)).map(n=>({v:n.v,date:n.date,lines:roles.flatMap(r=>n[r]||[])})).filter(n=>n.lines.length).slice(0,3);
-}
-function newsBadge(){
-  const top=myNews()[0], on=!!top&&newer(top.v,newsSeen);
-  document.getElementById('menuBtn').classList.toggle('has-news',on);
-  document.getElementById('mNews').classList.toggle('has-news',on);
-}
-const canSuggest=()=>isAdmin()||!!member||!!WORKER_URL;   /* guests (no sign-in) may suggest too, when the Worker is switched on */
-const isGuest=()=>!isAdmin()&&!member;
-const syncAdminUI=()=>{
-  const q=id=>document.getElementById(id), on=!!WORKER_URL;
-  document.body.classList.toggle('is-admin',isAdmin());
-  document.body.classList.toggle('is-member',!!member&&!isAdmin());
-  document.body.classList.toggle('is-guest',isGuest()&&on);
-  const has=(()=>{try{return !!localStorage.getItem(OLD_KEY)}catch(e){return false}})();
-  q('mLocal').hidden=!(isAdmin()&&has);
-  q('mAdminIn').hidden=isAdmin()||(on&&!!member);q('mAdminOut').hidden=!isAdmin();
-  q('mMemberIn').hidden=!(on&&!isAdmin()&&!member);
-  const gn=isGuest()&&on?savedGuest():'';q('mGuestName').hidden=!gn;q('mGuestName').textContent=gn?`Change my name (${gn})`:'Change my name';
-  q('mMemberOut').hidden=!(on&&member&&!isAdmin());
-  q('mReview').hidden=!(on&&isAdmin()&&adminKey);
-  q('mCodes').hidden=!(on&&isAdmin()&&adminKey);
-  q('mMine').hidden=q('mMemberOut').hidden;
-  q('mHistory').hidden=q('mReview').hidden;
-  q('mAdminKey').hidden=!(on&&isAdmin());
-  const mp=myId()?BY[myId()]:null;q('mMe').textContent=mp?`Find myself (${mp.name})`:'Find myself';q('mHome').hidden=!mp;
-  newsBadge();newPeopleBadge();
-  q('visNote').textContent=member
-    ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
-    :(on?'This is the shared family tree. Anyone can suggest a change: open a person and tap Edit. The admin approves each one. If you have a member code, sign in from this menu to see a list of your changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
-};
-const ghHeaders=(extra={})=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...extra});
-
-/* remoteSha = the version of data/tree.json this page last read or wrote. BASE = the people as they were then
-   (id -> text). A save compares them with the file on GitHub, so changes made on another device are kept. */
-let remoteSha=null, BASE=new Map();
-const pkey=p=>JSON.stringify(norm(p));
-const snap=list=>new Map(list.map(p=>[p.id,pkey(p)]));
-async function fetchPublished(){
-  remoteSha=null;
-  if(isAdmin()){ /* the admin reads through the API so edits show at once, without waiting for the site to rebuild */
-    try{
-      /* the version number is read first: if the file changes in between, the next save notices */
-      let sha=null;
-      const s=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-      if(s.ok) sha=(await s.json()).sha;
-      const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
-      if(r.ok){const j=await r.json();remoteSha=sha;return j}
-      if(r.status===401||s.status===401){token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}syncAdminUI();toast('Your admin sign-in has expired. Sign in again from the menu.')}
-    }catch(e){}
-  }
-  const r=await fetch('data/tree.json?v='+Date.now(),{cache:'no-store'});
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  return r.json();
-}
-async function loadData(){
-  const j=await fetchPublished(), list=Array.isArray(j)?j:j.people;
-  if(!Array.isArray(list)) throw new Error('bad data');
-  P=list.map(norm);reindex();cleanLinks();BASE=snap(P);
-}
-
-/* talking to the suggestions Worker */
-async function api(path,{method='POST',body,admin=false}={}){
-  if(!WORKER_URL) throw new Error('Suggestions are not switched on yet.');
-  let r;
+var C=window.FAMILY||{},OWN=C.owner||location.hostname.split('.')[0],REPO=C.repo||location.pathname.split('/')[1]||'',BR=C.branch||'main',FILE='people.json';
+function sg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function ss(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var TOKEN=sg('ft-token'),AKEY=sg('ft-key'),CODE=sg('ft-code'),MNAME=sg('ft-name'),P=[],q='';
+var $=function(s){return document.querySelector(s)},dlg=$('#dlg');
+$('#ttl').textContent=C.title||'Family tree';document.title=C.title||'Family tree';
+$('#who').textContent=TOKEN?'Signed in as admin':(CODE?'Signed in as '+MNAME:'');
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function get(id){return P.find(function(p){return p.id===id})}
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function years(p){return (p.born||'')+(p.died?' – '+p.died:'')}
+function pop(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal();var x=dlg.querySelector('#x');if(x)x.onclick=function(){dlg.close()}}
+function enc(s){var b=new TextEncoder().encode(s),r='';b.forEach(function(x){r+=String.fromCharCode(x)});return btoa(r)}
+function dec(s){var r=atob(s.replace(/\n/g,'')),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return new TextDecoder().decode(a)}
+/* ---------- GitHub (admin) ---------- */
+var GU='https://api.github.com/repos/'+OWN+'/'+REPO+'/contents/'+FILE;
+function GH(){return{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json'}}
+async function commit(fn,message){
+ var r=await fetch(GU+'?ref='+BR+'&t='+Date.now(),{headers:GH()}),sha,arr=[];
+ if(r.ok){var j=await r.json();sha=j.sha;arr=JSON.parse(dec(j.content))}else if(r.status!==404)throw new Error('GitHub says '+r.status+'. Please check your token.');
+ arr=fn(arr);var b={message:message,content:enc(JSON.stringify(arr,null,1)),branch:BR};if(sha)b.sha=sha;
+ var w=await fetch(GU,{method:'PUT',headers:GH(),body:JSON.stringify(b)});
+ if(!w.ok)throw new Error('GitHub could not save ('+w.status+'). Check that your token allows “Contents: Read and write”.');
+ P=arr}
+function upsert(a,p){
+ var i=a.findIndex(function(x){return x.id===p.id});if(i>-1)a[i]=Object.assign(a[i],p);else a.push(p);
+ a.forEach(function(x){if(x.id!==p.id&&x.spouse===p.id&&p.spouse!==x.id)x.spouse=''});
+ if(p.spouse){var s=a.find(function(x){return x.id===p.spouse});if(s)s.spouse=p.id}
+ return a}
+/* ---------- Worker (members + suggestions) ---------- */
+async function wk(path,opt,auth){
+ opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json'},auth==='admin'?{'X-Admin-Key':AKEY}:{'X-Member-Code':CODE},opt.headers||{});
+ var r=await fetch(C.worker+path,opt),j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(j.error||'Could not reach the server ('+r.status+').');return j}
+/* ---------- Load ---------- */
+async function load(){
+ try{
+  if(TOKEN){var g=await fetch(GU+'?ref='+BR+'&t='+Date.now(),{headers:GH()});if(g.ok){P=JSON.parse(dec((await g.json()).content));render();return}}
+  var r=await fetch(FILE+'?t='+Date.now());P=r.ok?await r.json():[];
+ }catch(e){P=[]}
+ render()}
+/* ---------- Tree ---------- */
+function card(p){return '<button class="p '+(p.gender||'')+'" data-id="'+p.id+'">'+esc(p.name)+'<small>'+esc(years(p)||p.place||'')+'</small></button>'}
+function kids(p){var ids=[p.id,p.spouse].filter(Boolean);return P.filter(function(c){return ids.indexOf(c.father)>-1||ids.indexOf(c.mother)>-1})}
+var drawn;
+function node(p){
+ if(drawn[p.id])return '';drawn[p.id]=1;var s=get(p.spouse);if(s)drawn[s.id]=1;
+ var inner=kids(p).map(node).join('');
+ return '<li><div class="couple">'+card(p)+(s?'<span class="amp">&amp;</span>'+card(s):'')+'</div>'+(inner?'<ul>'+inner+'</ul>':'')+'</li>'}
+function roots(){return P.filter(function(p){if(p.father||p.mother)return false;var s=get(p.spouse);return !(s&&(s.father||s.mother))})}
+function render(){
+ var h='<div class="bar"><input id="s" placeholder="Search a name" value="'+esc(q)+'"><button class="btn" id="add">+ Add person</button></div>';
+ if(q){var r=P.filter(function(p){return p.name.toLowerCase().indexOf(q.toLowerCase())>-1});h+='<div class="chips">'+(r.map(card).join('')||'<p class="empty">No one found.</p>')+'</div>'}
+ else if(!P.length)h+='<p class="empty">The tree is empty. Tap “Add person” to start with the oldest ancestor you know.</p>';
+ else{drawn={};h+='<ul class="tree">'+roots().map(node).join('')+'</ul>';var left=P.filter(function(p){return !drawn[p.id]});if(left.length)h+='<h3>Not yet placed</h3><div class="chips">'+left.map(card).join('')+'</div>'}
+ $('#app').innerHTML=h;$('#add').onclick=function(){edit()};
+ $('#s').oninput=function(e){q=e.target.value;render();var i=$('#s');i.focus();i.setSelectionRange(q.length,q.length)}}
+document.addEventListener('click',function(e){var b=e.target.closest('.p');if(b)show(b.dataset.id)});
+function opt(sel,gender,skip){return '<option value="">—</option>'+P.filter(function(p){return p.id!==skip&&(!gender||p.gender===gender)}).map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+(p.born?' ('+esc(p.born)+')':'')+'</option>'}).join('')}
+function show(id){
+ var p=get(id);if(!p)return;var par=[get(p.father),get(p.mother)].filter(Boolean),sp=get(p.spouse);
+ var sib=P.filter(function(x){return x.id!==id&&((p.father&&x.father===p.father)||(p.mother&&x.mother===p.mother))});
+ function sec(t,l){return l.length?'<b>'+t+'</b><div class="chips">'+l.map(card).join('')+'</div>':''}
+ pop('<h2>'+esc(p.name)+'</h2><div class="facts"><p style="color:var(--mute)">'+esc(years(p))+(p.place?' · '+esc(p.place):'')+'</p>'+(p.notes?'<p>'+esc(p.notes)+'</p>':'')+'</div>'+sec('Parents',par)+sec('Spouse',sp?[sp]:[])+sec('Brothers and sisters',sib)+sec('Children',kids(p))+
+ '<div class="row"><button class="btn" id="e">'+(TOKEN?'Edit':'Suggest a change')+'</button><button class="btn alt" id="c">+ Child</button><button class="btn alt" id="x">Close</button></div>');
+ $('#e').onclick=function(){edit(id)};
+ $('#c').onclick=function(){var d={};if(p.gender==='F'){d.mother=id;d.father=p.spouse}else{d.father=id;d.mother=p.spouse}edit(null,d)}}
+/* ---------- Edit / suggest ---------- */
+function edit(id,pre){
+ if(!TOKEN&&!CODE){pop('<h2>Sign in first</h2><p>To add people or suggest changes, sign in with the personal code the family admin gave you. The admin checks each suggestion before it appears in the tree.</p><div class="row"><button class="btn" id="si">Member sign-in</button><button class="btn alt" id="x">Close</button></div>');$('#si').onclick=memberIn;return}
+ var p=id?get(id):Object.assign({gender:'M'},pre||{});
+ pop('<h2>'+(id?'Edit person':'Add person')+'</h2>'+(TOKEN?'':'<p style="color:var(--mute);margin:0">Nothing changes in the tree until the admin approves it.</p>')+
+ '<label>Full name</label><input id="n" value="'+esc(p.name)+'"><label>Gender</label><select id="g"><option value="M"'+(p.gender==='M'?' selected':'')+'>Male</option><option value="F"'+(p.gender==='F'?' selected':'')+'>Female</option></select>'+
+ '<label>Born (year)</label><input id="b" value="'+esc(p.born)+'"><label>Died (year, if passed away)</label><input id="d" value="'+esc(p.died)+'"><label>Place</label><input id="pl" value="'+esc(p.place)+'">'+
+ '<label>Father</label><select id="fa">'+opt(p.father,'M',id)+'</select><label>Mother</label><select id="mo">'+opt(p.mother,'F',id)+'</select><label>Spouse</label><select id="sp">'+opt(p.spouse,'',id)+'</select>'+
+ '<label>What the family remembers</label><textarea id="no" rows="3">'+esc(p.notes)+'</textarea><p class="err" id="er"></p>'+
+ '<div class="row"><button class="btn" id="ok">'+(TOKEN?'Save':'Send for approval')+'</button>'+(id&&TOKEN?'<button class="btn alt" id="del">Delete</button>':'')+'<button class="btn alt" id="x">Cancel</button></div>');
+ $('#ok').onclick=async function(){
+  var n=$('#n').value.trim();if(!n){$('#n').focus();return}
+  var o={id:id||uid(),name:n,gender:$('#g').value,born:$('#b').value.trim(),died:$('#d').value.trim(),place:$('#pl').value.trim(),notes:$('#no').value.trim(),father:$('#fa').value,mother:$('#mo').value,spouse:$('#sp').value};
+  var b=this,t=b.textContent;b.disabled=true;b.textContent='Please wait…';
   try{
-    r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{'X-Admin-Key':adminKey}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
-  }catch(e){throw new Error('Could not reach the suggestions service. Check your connection and try again.')}
-  let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok){const er=new Error(j.error||'Something went wrong ('+r.status+').');er.status=r.status;throw er}
-  return j;
-}
-
-/* saving: one commit per save, newest data always wins */
-let dirty=false, chain=Promise.resolve();
-const b64=str=>{const by=new TextEncoder().encode(str);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
-const serialize=(list=P)=>'{\n"app":"rather-family-tree","version":1,"updated":"'+new Date().toISOString()+'",\n"people":[\n'+list.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n';
-/* Merge by person. base = how the people were when this page last read the file, mine = what this page has now,
-   remote = the file on GitHub now. A person only one side changed is taken from that side. A person both sides
-   changed in different ways is a conflict, and so is a link to someone who is no longer there. */
-function mergeLists(base,mine,remote,preferMine){
-  const mm=new Map(mine.map(p=>[p.id,p])), rm=new Map(remote.map(p=>[p.id,p]));
-  const conflicts=[], out=[], seen=new Set();
-  const decide=id=>{
-    const m=mm.get(id), r=rm.get(id), b=base.get(id);
-    const mk=m?pkey(m):undefined, rk=r?pkey(r):undefined;
-    if(mk===b) return r||null;                 /* not changed here: take the file's version */
-    if(rk===b||rk===mk) return m||null;        /* not changed there, or changed the same way: take ours */
-    conflicts.push(id);
-    return preferMine?(m||null):(r||null);
-  };
-  remote.forEach(r=>{seen.add(r.id);const x=decide(r.id);if(x)out.push(x)});
-  mine.forEach(m=>{if(!seen.has(m.id)){seen.add(m.id);const x=decide(m.id);if(x)out.push(x)}});
-  const ids=new Set(out.map(p=>p.id));
-  out.forEach(p=>{if(!conflicts.includes(p.id)&&[...p.parents,...p.spouses].some(x=>!ids.has(x)))conflicts.push(p.id)});
-  const names=conflicts.map(id=>(mm.get(id)||rm.get(id)||{}).name||'a person');
-  return {list:out,conflicts,names};
-}
-let saving=false;
-async function commit(){
-  if(!dirty) return;
-  dirty=false;saving=true;
-  try{
-  let lastErr='';
-  for(let attempt=0;attempt<4;attempt++){
-    const sent=P.map(norm), sentBase=BASE;      /* what this save is about */
-    const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-    let sha;
-    if(g.ok) sha=(await g.json()).sha; else if(g.status!==404){lastErr='read '+g.status;break}
-    let out=sent, merged=false, remoteCount=0;
-    if(sha&&sha!==remoteSha){
-      /* the file is not the one this page read: someone saved from another device. Merge, never overwrite. */
-      const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
-      if(!r.ok){lastErr='read '+r.status;break}
-      const j=await r.json(), rl=(Array.isArray(j)?j:j.people||[]).map(norm);
-      remoteCount=rl.length;
-      const m=mergeLists(sentBase,sent,rl);
-      if(m.conflicts.length){
-        dirty=true;
-        const n=m.names.slice(0,3).join(', ')+(m.names.length>3?' and more':'');
-        throw new Error('Another device saved changes to '+n+' after this page was opened, so nothing was saved here and nothing was overwritten. Reload the page, then make this change again.');
-      }
-      out=m.list;merged=true;
-    }
-    if(merged&&remoteCount>=20&&out.length<remoteCount/2){
-      dirty=true;
-      throw new Error('This save would remove more than half of the people in the family tree, so it was stopped. Nothing was saved. Reload the page and check.');
-    }
-    const put=await fetch(API,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
-      body:JSON.stringify({message:`Update family tree (${out.length} people)`,content:b64(serialize(out)),sha,branch:REPO.branch})});
-    if(put.ok){
-      let ns=null;try{ns=(await put.json()).content.sha}catch(e){}
-      remoteSha=ns||null;
-      BASE=snap(out);
-      if(merged){
-        /* bring the other device's changes into this page, keeping anything edited while saving */
-        P=mergeLists(snap(sent),P.map(norm),out,true).list;reindex();
-        try{route()}catch(e){}
-        toast('Saved. Changes made on another device were kept too.');
-      }else toast('Saved to the family tree on GitHub.');
-      return;
-    }
-    lastErr='write '+put.status;
-    if(put.status===409||put.status===422) continue;   /* the file changed while saving: read it again and merge */
-    break;
-  }
-  dirty=true;
-  const bad=/ 401| 403/.test(lastErr);
-  throw new Error(bad?'GitHub refused the save. Check that your token is valid and allowed to write to this repository.':'Could not save to GitHub ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
-  }finally{saving=false}
-}
-/* an admin page that was left open gets the newest tree when it is used again, if nothing is waiting to be saved */
-let checking=false;
-async function refreshIfStale(){
-  if(checking||saving||dirty||!isAdmin()||!remoteSha||document.hidden||document.querySelector('dialog[open]'))return;
-  checking=true;
-  try{
-    const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-    if(!g.ok)return;
-    const s=(await g.json()).sha;
-    if(s&&s!==remoteSha&&!saving&&!dirty&&!document.querySelector('dialog[open]')){await loadData();route();toast('The family tree was updated from another device.')}
-  }catch(e){}finally{checking=false}
-}
-document.addEventListener('visibilitychange',refreshIfStale);
-addEventListener('focus',refreshIfStale);
-function persist(){
-  if(!isAdmin()){toast('Only the admin can save changes.');return false}
-  dirty=true;
-  chain=chain.then(commit).catch(e=>toast(e.message));
-  return true;
-}
-addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue=''} });
-
-async function boot(){
-  syncAdminUI();
-  document.getElementById('list').innerHTML='<p class="empty">Loading the family tree…</p>';
-  try{await loadData()}
-  catch(e){
-    document.getElementById('list').innerHTML='<div class="empty"><b>The family tree could not load</b>Check your internet connection and reload. Open the site from its web address; it can’t load when opened as a file.</div>';
-    return;
-  }
-  if(member&&WORKER_URL) await Promise.race([meSync(),new Promise(r=>setTimeout(r,2500))]);   /* a member's saved choice wins */
-  syncAdminUI();route();
-  loadPending();
-  askWhoAmI();
-}
-
-/* ================= who am I ================= */
-/* The choice is kept in this browser. A member's choice is also kept with their code in the Worker, so it follows them to other devices. */
-function applyServerMe(me){
-  if(typeof me==='string'&&me){try{localStorage.setItem(ME_KEY,me)}catch(e){}}    /* the member's saved choice wins */
-  else if(myId()&&member) api('/me/set',{body:{code:member.code,me:myId()}}).catch(()=>{});   /* nothing saved yet: keep this browser's choice */
-}
-async function meSync(){
-  try{const j=await api('/me',{body:{code:member.code}});applyServerMe(j.me)}catch(e){}
-}
-function setMe(id){
-  try{localStorage.setItem(ME_KEY,id)}catch(e){}
-  if(member&&WORKER_URL) api('/me/set',{body:{code:member.code,me:id==='-'?'':id}}).catch(()=>{});
-  syncAdminUI();
-}
-function openWhoAmI(first){
-  const had=!!myId();
-  openPicker({title:'Who are you?',nameOnly:true,people:P.slice(),
-    hint:'Type your name and tap yourself. The app will then open on your page.',
-    skipText:first?'Not now':(had?'Forget my choice':'Close'),
-    onSkip:()=>{if(first||had)setMe('-')},
-    onClose:()=>{if(first&&meRaw()===null)setMe('-')},   /* closing the first question counts as "Not now" */
-    onPick:q=>{setMe(q.id);go(q.id);toast(`You are ${q.name}. The app now opens on your page.`)}});
-}
-function askWhoAmI(){
-  if(!P.length||meRaw()!==null||OPENED_WITH_LINK||document.querySelector('dialog[open]'))return;
-  setTimeout(()=>{if(meRaw()===null&&!document.querySelector('dialog[open]'))openWhoAmI(true)},400);
-}
-
-/* ================= helpers ================= */
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kids=id=>P.filter(c=>c.parents.includes(id));
-const siblings=p=>P.filter(o=>o.id!==p.id&&o.parents.some(x=>p.parents.includes(x)));
-const gone=p=>p.deceased;
-const age=p=>{ if(p.born==null) return null; const end=gone(p)?p.died:THIS_YEAR; return end==null?null:end-p.born };
-/* birth year and age are stored (they order the list and siblings) but never shown */
-const years=p=>gone(p)?(p.died!=null?`Died ${p.died}`:'Passed away'):'';
-const first=p=>p.name.split(' ')[0];
-function descendants(id){const out=new Set(),q=[id];while(q.length){const c=q.pop();kids(c).forEach(k=>{if(!out.has(k.id)){out.add(k.id);q.push(k.id)}})}return out}
-function genMap(){
-  const g={};
-  const get=(p,seen)=>{
-    if(g[p.id]!=null) return g[p.id];
-    if(seen.has(p.id)) return 0; seen.add(p.id);
-    const ps=p.parents.map(i=>BY[i]).filter(Boolean);
-    let v;
-    if(ps.length) v=Math.max(...ps.map(x=>get(x,seen)))+1;
-    else{const sp=p.spouses.map(i=>BY[i]).find(s=>s&&s.parents.length); v=sp?get(sp,seen):0}
-    return g[p.id]=v;
-  };
-  P.forEach(p=>get(p,new Set()));
-  return g;
-}
-const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
-const HOME_ID='p1'; /* The family founder: the page the site opens on */
-const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
-let toastT;
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
-
-/* ================= avatar ================= */
-function avatar(p,size){
-  const cls='av'+(gone(p)?' gone':'');
-  const st=size?` style="--s:${size}px"`:'';
-  const dot='<span class="dot"></span>';
-  if(p.photo) return `<span class="${cls}"${st}><img src="${esc(p.photo)}" alt="Photo of ${esc(p.name)}">${dot}</span>`;
-  const m=p.g==='m';
-  const bg=m?'#7FA3C8':'#D98BAE', fg='#FFFFFF';
-  const hair=m?'':`<path d="M30 47c0-17 8-26 20-26s20 9 20 26c0 9 2 15 5 20H25c3-5 5-11 5-20z" fill="#F7D5E4"/>`;
-  return `<span class="${cls}"${st}><svg viewBox="0 0 100 100" role="img" aria-label="${m?'Male':'Female'} placeholder portrait">
-    <rect width="100" height="100" fill="${bg}"/>${hair}
-    <path d="M18 100c0-17 12-26 32-26s32 9 32 26z" fill="${fg}" ${m?'':`stroke="${bg}" stroke-width="2.500"`}/>
-    <circle cx="50" cy="${m?40:43}" r="${m?15:13}" fill="${fg}"/>
-  </svg>${dot}</span>`;
-}
-
-/* ================= list ================= */
-const listEl=document.getElementById('list'), qEl=document.getElementById('q');
-/* grey line under each name in the list: parents, or else husband or wife */
-function listRel(p){
-  const nm=i=>BY[i]?BY[i].name:'',pa=p.parents.filter(i=>BY[i]);
-  if(pa.length>1) return 'Parents: '+pa.map(nm).join(' and ');
-  if(pa.length===1) return 'Parent: '+nm(pa[0]);
-  const sp=p.spouses.filter(i=>BY[i]);
-  if(sp.length) return (p.g==='f'?'Husband: ':'Wife: ')+sp.map(nm).join(', ');
-  return '';
-}
-/* ================= newly added people ================= */
-const NEW_DAYS=30, NEW_MAX=50, NEWP_KEY=MEMBER_KEY+'-newppl';   /* NEWP_KEY is built from MEMBER_KEY, so dev and live stay apart */
-const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/86400000)};
-const daysAgo=p=>p.added?Math.max(0,dayNum(todayISO())-dayNum(p.added)):null;
-const addedText=p=>{const n=daysAgo(p);return n===0?'Added today':n===1?'Added yesterday':`Added ${n} days ago`};
-/* everyone added in the last 30 days (at most 50), newest first. Edits never count: only the day of adding is kept. */
-const newPeople=()=>P.map((p,i)=>[p,i]).filter(([p])=>p.added&&daysAgo(p)<=NEW_DAYS).sort((a,b)=>b[0].added.localeCompare(a[0].added)||b[1]-a[1]).slice(0,NEW_MAX).map(x=>x[0]);
-let newSeen=new Set();try{newSeen=new Set(JSON.parse(localStorage.getItem(NEWP_KEY)||'[]'))}catch(e){}
-function markSeenNew(id){newSeen.add(id);try{localStorage.setItem(NEWP_KEY,JSON.stringify([...newSeen].slice(-200)))}catch(e){}}
-function newPeopleBadge(){
-  const on=newPeople().some(p=>!newSeen.has(p.id));   /* comes back when someone not yet seen is added */
-  document.getElementById('menuBtn').classList.toggle('has-new-people',on);
-  document.getElementById('mNewP').classList.toggle('has-new-people',on);
-}
-function renderList(cur){
-  const NEWSET=new Set(newPeople().map(p=>p.id));
-  const q=qEl.value.trim().toLowerCase();
-  document.getElementById('addbar').hidden=!(SHOW_RESET_TOOLS&&P.length===0);
-  document.getElementById('sampleNote').innerHTML=(isSample&&SHOW_RESET_TOOLS)?`<p class="note">This is a sample family. Edit it to try things out, or <button type="button" id="noteEmpty">start your own empty tree</button>.</p>`:'';
-  if(!P.length){listEl.innerHTML=`<div class="empty"><b>Your tree is empty</b>Add the first person to begin. Then add their spouse, parents and children from their page.</div>`;return}
-  const g=genMap(), max=Math.max(...Object.values(g)), rows=[]; let any=false;
-  for(let n=0;n<=max;n++){
-    const ppl=P.filter(p=>g[p.id]===n&&p.name.toLowerCase().includes(q)).sort(byBorn);
-    if(!ppl.length)continue; any=true;
-    rows.push(`<section class="gen"><h2>Generation ${n+1}</h2>${ppl.map(p=>`
-      <button class="row" data-id="${p.id}" ${p.id===cur?'aria-current="true"':''}>
-        ${avatar(p,48)}
-        <span class="meta"><div class="nm${NEWSET.has(p.id)?' hasnew':''}">${NEWSET.has(p.id)?`<span class="nmt">${esc(p.name)}</span><span class="newtag">New</span>`:esc(p.name)}</div>${listRel(p)?`<div class="sub rel">${esc(listRel(p))}</div>`:''}<div class="sub">${esc(sub(p))}</div></span>
-      </button>`).join('')}</section>`);
-  }
-  listEl.innerHTML=any?rows.join(''):`<p class="empty">No one matches “${esc(qEl.value)}”. Check the spelling or clear the search.</p>`;
-}
-
-/* ================= person page ================= */
-const head=(t,btn)=>`<div class="sec-head"><h3 class="sec-title">${t}</h3>${btn||''}</div>`;
-const addBtn=(kind,label)=>`<button class="addlink edit-ui" type="button" data-add="${kind}">+ ${label}</button>`;
-
-/* visual tree: parents above, brothers and sisters beside, children below */
-/* years are shown to the admin only (person page, list and review screen, never in the tree) */
-const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
-const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
-const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:''}" ${me?'disabled aria-current="true"':`data-id="${p.id}"`} aria-label="${esc(p.name)}${tag?', '+tag:''}${me?' (this person)':''}">${avatar(p,44)}<span class="n">${esc(p.name)}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>`;
-function treeHTML(p,par,sps,sib,ch){
-  const link='<span class="ft-link" aria-hidden="true"></span>';
-  const couple=html=>`<div class="ft-couple">${html}</div>`;
-  const parents=par.length?couple(par.map(x=>fnode(x,false,x.g==='m'?'Father':'Mother')).join(link))+'<span class="ft-stem"></span>':'';
-  const ord=['First','Second','Third','Fourth','Fifth'];
-  const spNode=(x,i)=>fnode(x,false,(sps.length>1?ord[i]+' ':'')+(x.g==='m'?(sps.length>1?'husband':'Husband'):(sps.length>1?'wife':'Wife')),'sp');
-  const meNode=fnode(p,true);
-  const parts=sps.length>1?[spNode(sps[0],0),meNode,...sps.slice(1).map((x,i)=>spNode(x,i+1))]:[meNode,...sps.map(spNode)];
-  const unit=`<div class="ft-item">${sps.length?couple(parts.join(link)):`<div class="ft-row">${meNode}</div>`}</div>`;
-  const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
-  const item=x=>`<div class="ft-item">${fnode(x)}</div>`;
-  const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
-  return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
-}
-
-/* put the children under the selected person (and spouse), not under the middle of the brothers and sisters row */
-function alignKids(){
-  const fw=document.getElementById('ftwrap'),top=fw&&fw.querySelector('.ft-top'),kb=fw&&fw.querySelector('.ft-kids');
-  if(!kb||!fw.clientWidth)return;
-  top.style.marginLeft=kb.style.marginLeft='0px';
-  const t=top.getBoundingClientRect(),u=top.querySelector('.me').closest('.ft-item').getBoundingClientRect(),k=kb.getBoundingClientRect().width;
-  const c=u.left+u.width/2-t.left, left=Math.min(0,c-k/2), right=Math.max(t.width,c+k/2);
-  const s=getComputedStyle(fw), room=fw.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);
-  const x=Math.max(0,(room-(right-left))/2)-left;
-  top.style.marginLeft=x+'px';kb.style.marginLeft=(x+c-k/2)+'px';
-}
-
-/* WhatsApp opens with a short message and the link to this person's page. No years or other details. */
-const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in The Rather Family family tree:\n'+location.origin+location.pathname+'#/p/'+encodeURIComponent(p.id));
-function renderPerson(p){
-  const par=p.parents.map(i=>BY[i]).filter(Boolean);
-  const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
-  const ch=kids(p.id).sort(byBorn), sib=siblings(p).sort(byBorn);
-  const bioHTML=p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(p.name)} yet.</p>`;
-  return `
-  <div class="hero">
-    ${avatar(p)}
-    <h2>${esc(p.name)}</h2>${adminYears(p)?`<p class="yrs">${adminYears(p)}</p>`:''}
-  </div>
-  <div class="sheet"><div class="inner">
-    ${treeHTML(p,par,sps,sib,ch)}
-    ${head('About '+esc(p.name))}
-    <div class="bio">${bioHTML}</div>
-    <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
-    <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
-  </div></div>`;
-}
-
-/* ================= routing ================= */
-const isWide=()=>matchMedia('(min-width:900px)').matches;
-const detail=document.getElementById('detail');
-const startId=()=>BY[HOME_ID]?HOME_ID:rootId();   /* Family founder */
-const meRaw=()=>{try{return localStorage.getItem(ME_KEY)}catch(e){return null}};
-const myId=()=>{const v=meRaw();return v&&BY[v]?v:''};
-const homeId=()=>myId()||startId();
-const curId=()=>{const m=location.hash.match(/^#\/p\/(.+)$/);return m&&BY[m[1]]?m[1]:null};
-function route(){
-  if((location.hash===''||location.hash==='#')&&homeId()) history.replaceState(null,'','#/p/'+homeId());
-  let id=curId();
-  if(!id&&isWide()) id=homeId();
-  document.body.dataset.view=id?'person':'list';
-  renderList(id);newPeopleBadge();
-  document.getElementById('count').textContent=`${P.length} people · ${P.filter(p=>!gone(p)).length} living`;
-  if(id){
-    const p=BY[id];
-    detail.innerHTML=renderPerson(p);
-    document.getElementById('crumb').innerHTML=`<b>${esc(p.name)}</b>`;
-    document.title=p.name+' · The Rather Family';
-    detail.scrollTop=0;scrollTo(0,0);
-    alignKids();
-    const fw=document.getElementById('ftwrap'),me=fw&&fw.querySelector('.me');
-    if(me){const f=fw.getBoundingClientRect(),m=me.getBoundingClientRect();fw.scrollLeft+=m.left+m.width/2-(f.left+f.width/2)}
-  }else{
-    detail.innerHTML=isWide()?`<div class="welcome"><div><b>Start your family tree</b>Add the first person from the list on the left.</div></div>`:'';
-    document.title='The Rather Family · Family tree';
-  }
-}
-function go(id){ if(location.hash==='#/p/'+id) route(); else location.hash='#/p/'+id }
-
-/* ================= editor ================= */
-const ed=document.getElementById('editor');
-let FORM=null;
-
-function openEditor({id=null,prefill={},ctx=null,title}){
-  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
-  const asMember=!isAdmin();
-  const cur=id?BY[id]:null;
-  const d=cur?{...cur}:{name:'',g:'m',born:null,died:null,deceased:false,bio:'',photo:null,parents:[],spouses:[],...prefill};
-  const blocked=new Set([id].filter(Boolean)); if(id) descendants(id).forEach(x=>blocked.add(x));
-  const hideSp=!!(ctx&&ctx.hideSpouses), hidePar=!!(ctx&&ctx.hideParents);
-  FORM={id,ctx,photo:d.photo||null,
-    fa:d.parents.find(x=>BY[x]?.g==='m')||'', mo:d.parents.find(x=>BY[x]?.g==='f')||'',
-    sp:d.spouses.filter(x=>BY[x])};
-  ed.innerHTML=`<form novalidate>
-    <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+cur.name:'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
-    <div class="dbody">
-      ${asMember?'<p class="linknote">Your change is sent to the family admin and appears in the tree after it is approved. Photos are added by the admin.</p>':''}
-      <div class="photo"><div id="pv"></div>
-        <div class="btns"${asMember?' hidden':''}>
-          <button class="btn ghost" type="button" id="photoPick">Choose photo</button>
-          <input id="photoIn" type="file" accept="image/*" hidden>
-          <button class="btn ghost" type="button" id="photoRm">Remove photo</button>
-        </div>
-      </div>
-      <div class="fld"><label for="fName">Full name</label><input id="fName" type="text" value="${esc(d.name)}" autocomplete="off" required></div>
-      <div class="fld"><span class="lbl" id="gl">Gender</span>
-        <div class="seg" role="radiogroup" aria-labelledby="gl">
-          <input type="radio" name="g" id="gm" value="m"${d.g==='m'?' checked':''}><label for="gm">Male</label>
-          <input type="radio" name="g" id="gf" value="f"${d.g==='f'?' checked':''}><label for="gf">Female</label>
-        </div></div>
-      <div class="fld"><label for="fBorn">Year of birth (required)</label><input id="fBorn" type="number" inputmode="numeric" min="1000" max="${THIS_YEAR}" value="${d.born??''}" placeholder="For example 1950" required><small>Required. Only the admin sees this year. It is used only to keep the family in chronological order. If you are not sure, enter an approximate year.</small></div>
-      <div class="fld"><span class="lbl" id="sl">Living or passed away</span>
-        <div class="seg" role="radiogroup" aria-labelledby="sl">
-          <input type="radio" name="st" id="sLive" value="live"${d.deceased?'':' checked'}><label for="sLive">Living</label>
-          <input type="radio" name="st" id="sGone" value="gone"${d.deceased?' checked':''}><label for="sGone">Passed away</label>
-        </div></div>
-      <div class="fld" id="diedWrap"${d.deceased?'':' hidden'}><label for="fDied">Year of death</label><input id="fDied" type="number" inputmode="numeric" min="1000" max="${THIS_YEAR}" value="${d.died??''}" placeholder="For example 2009"></div>
-      <div class="fld"><label for="fBio">Bio</label><textarea id="fBio" placeholder="Where they lived, what they did, what the family remembers about them.">${esc(d.bio)}</textarea></div>
-      <div class="group"><h3>Family links</h3>
-        <p class="linknote">${id?'A person must keep at least one connection: a parent, a spouse or a child.':(P.length?'Required: connect this person to someone already in the tree by choosing a father, mother or spouse.':'This is the first person, so no connection is needed.')}</p>
-        ${hidePar?'':`<div class="fld"><span class="lbl">Father</span><div class="pkf"><button class="pkbtn" type="button" id="fFa"></button><button class="x" type="button" id="fFaX" aria-label="Remove the father">×</button></div></div>
-        <div class="fld"><span class="lbl">Mother</span><div class="pkf"><button class="pkbtn" type="button" id="fMo"></button><button class="x" type="button" id="fMoX" aria-label="Remove the mother">×</button></div><small>A father or mother is linked from people already in the tree. The mother must already be the father’s spouse.</small></div>`}
-        ${hideSp?'':`<div class="fld"><span class="lbl">Spouses</span><div id="spList"></div>
-          <button class="btn ghost" type="button" id="spAdd">+ Add a spouse</button><small>Choose from the people already in the tree. Add more than one if needed. The link is added on their page too.</small></div>`}
-      </div>
-      <p class="err" id="err" role="alert"></p>
-    </div>
-    <div class="dfoot">
-      ${id&&!asMember?'<button class="btn danger" type="button" id="del">Delete</button>':''}
-      <button class="btn ghost" type="button" data-close>Cancel</button>
-      <button class="btn primary" type="submit">${asMember?'Send for approval':'Save'}</button>
-    </div></form>`;
-  const $=s=>ed.querySelector(s);
-  const preview=()=>{$('#pv').innerHTML=avatar({name:$('#fName').value||'New person',g:ed.querySelector('input[name=g]:checked').value,photo:FORM.photo,deceased:false},88)};
-  preview();
-  ed.querySelectorAll('input[name=g]').forEach(r=>r.onchange=preview);
-  $('#fName').oninput=preview;
-  ed.querySelectorAll('input[name=st]').forEach(r=>r.onchange=()=>{const h=ed.querySelector('input[name=st]:checked').value!=='gone';$('#diedWrap').hidden=h});
-  $('#photoIn').onchange=async e=>{
-    const f=e.target.files[0]; if(!f)return;
-    try{FORM.photo=await resizeImage(f);preview()}catch(_){$('#err').textContent='That file could not be read as a picture. Choose a JPG or PNG photo.'}
-    e.target.value='';
-  };
-  $('#photoPick').onclick=()=>$('#photoIn').click();
-  $('#photoRm').onclick=()=>{FORM.photo=null;preview()};
-  /* father, mother and spouses are chosen from the people already in the tree */
-  const pLabel=x=>BY[x]?`<b>${esc(BY[x].name)}</b><small>${esc(relText(BY[x]))}</small>`:'';
-  const draw=()=>{
-    if(!hidePar){
-      $('#fFa').innerHTML=FORM.fa?pLabel(FORM.fa):'<span class="ph">Not listed. Tap to choose.</span>';
-      $('#fMo').innerHTML=FORM.mo?pLabel(FORM.mo):'<span class="ph">Not listed. Tap to choose.</span>';
-      $('#fFaX').hidden=!FORM.fa;$('#fMoX').hidden=!FORM.mo;
-    }
-    if($('#spList'))$('#spList').innerHTML=FORM.sp.map((x,i)=>`<div class="sprow"><button class="pkbtn" type="button" data-spi="${i}">${pLabel(x)}</button><button class="x" type="button" data-rmsp="${i}" aria-label="Remove this spouse">×</button></div>`).join('');
-  };
-  draw();
-  const curG=()=>ed.querySelector('input[name=g]:checked').value;
-  if(!hidePar){
-    /* the father and mother must already be husband and wife: once one is chosen, only that person's spouses are offered for the other */
-    $('#fFa').onclick=()=>openPicker({title:'Choose the father',
-      people:P.filter(p=>p.g==='m'&&!blocked.has(p.id)&&(!FORM.mo||(BY[FORM.mo]&&BY[FORM.mo].spouses.includes(p.id)))),
-      empty:FORM.mo?'Only the mother’s husband can be chosen. Add him as her spouse first. ':'',
-      onPick:q=>{FORM.fa=q.id;draw()}});
-    $('#fMo').onclick=()=>openPicker({title:'Choose the mother',
-      people:P.filter(p=>p.g==='f'&&!blocked.has(p.id)&&(!FORM.fa||(BY[FORM.fa]&&BY[FORM.fa].spouses.includes(p.id)))),
-      empty:FORM.fa?'Only the father’s wife can be chosen. Add her as his spouse first. ':'',
-      onPick:q=>{FORM.mo=q.id;draw()}});
-    $('#fFaX').onclick=()=>{FORM.fa='';draw()};
-    $('#fMoX').onclick=()=>{FORM.mo='';draw()};
-  }
-  const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
-  if($('#spAdd')){
-    $('#spAdd').onclick=()=>openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(-1),onPick:q=>{FORM.sp.push(q.id);draw()}});
-    $('#spList').onclick=e=>{
-      const rm=e.target.closest('[data-rmsp]'); if(rm){FORM.sp.splice(+rm.dataset.rmsp,1);draw();return}
-      const ch=e.target.closest('[data-spi]'); if(ch){const i=+ch.dataset.spi;openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(i),onPick:q=>{FORM.sp[i]=q.id;draw()}})}
-    };
-  }
-  if(id&&$('#del')) $('#del').onclick=()=>{
-    const blockers=soleChildren(id);
-    if(blockers.length){alert(DEL_BLOCKED(cur,blockers));return}
-    if(!confirm(`Delete ${cur.name}? They will be removed from the tree. This cannot be undone. Their children stay in the tree because they have another parent listed.`))return;
-    if(deletePerson(id))ed.close();
-  };
-  ed.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>ed.close());
-  $('form').onsubmit=e=>{e.preventDefault();submitForm()};
-  ed.style.transform='';   /* always opens in its usual place */
-  ed.showModal();
-  if(!id) $('#fName').focus();
-}
-
-/* Rule: every person must be connected to someone already in the tree.
-   A connection is a parent, a spouse, a child, or (when adding from a child's page) the child being linked. */
-function isConnected(data,id,ctx){
-  if(!id&&P.length===0) return true;                  /* the very first person starts an empty tree */
-  if(id&&P.length<=1) return true;                    /* a lone person has nobody to connect to */
-  return data.parents.length>0||data.spouses.length>0||!!(id&&kids(id).length);
-}
-const BORN_MSG='Please enter the year of birth. Only the admin sees it. It is used only to keep the family in chronological order. If you are not sure, enter an approximate year.';
-const validBorn=v=>Number.isInteger(v)&&v>=1000&&v<=THIS_YEAR;
-const PAIR_MSG='The father and mother must already be husband and wife. Add one as the other’s spouse first, then link them.';
-const NOT_CONNECTED='A new person must be a son or daughter of someone in the tree, or a spouse. Open the relative’s page, tap Edit, then choose Add offspring or Add spouse.';
-
-function submitForm(){
-  const $=s=>ed.querySelector(s), err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'nearest'})};
-  const name=$('#fName').value.trim();
-  if(!name){err('Enter a name.');$('#fName').focus();return}
-  const bornRaw=$('#fBorn').value.trim(), gone_=ed.querySelector('input[name=st]:checked').value==='gone';
-  const diedRaw=gone_?$('#fDied').value.trim():'';
-  const okYear=v=>v===''||(/^\d{4}$/.test(v)&&+v<=THIS_YEAR);
-  if(bornRaw===''){err(BORN_MSG);$('#fBorn').focus();return}
-  if(!okYear(bornRaw)){err('Enter the year of birth as four digits. If you are not sure, enter an approximate year.');$('#fBorn').focus();return}
-  if(!okYear(diedRaw)){err('Enter the year of death as four digits, or leave it empty.');$('#fDied').focus();return}
-  const born=bornRaw===''?null:+bornRaw, died=diedRaw===''?null:+diedRaw;
-  if(born!=null&&died!=null&&died<born){err('The year of death can’t be before the year of birth.');$('#fDied').focus();return}
-  const spouses=[...new Set(FORM.sp)].filter(x=>BY[x]);
-  const fa=FORM.fa, mo=FORM.mo;
-  const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,
-              parents:[fa,mo].filter(Boolean),spouses};
-  const lp=linkProblem(data,FORM.id);if(lp){err(lp);return}
-  if(!isConnected(data,FORM.id,FORM.ctx)){err(NOT_CONNECTED);{const f=$('#fFa');if(f)f.focus()}return}
-  if(!isAdmin()){sendProposal(data,err);return}
-  const saved=savePerson(data,FORM.id,FORM.ctx);
-  if(!saved)return;
-  ed.close();
-  toast(FORM.id?'Saved.':`${first(saved)} added.`);
-}
-
-async function sendProposal(data,err){
-  if(!validBorn(data.born)){err(BORN_MSG);return}      /* second check: a suggestion is never sent without a year of birth */
-  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return}
-  const btn=ed.querySelector('button[type=submit]');btn.disabled=true;
-  const {photo,...fields}=data;   /* photos are never sent with a suggestion */
-  try{
-    await api('/submit',{body:{code:member?member.code:undefined,guest,proposal:{type:FORM.id?'edit':'add',id:FORM.id,data:fields,ctx:{}}}});
-    ed.close();toast('Sent for approval'+(guest?' as '+guest:'')+'. It will show in the tree once the admin approves it.');
-  }catch(e){
-    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
-    err(e.message);
-  }finally{btn.disabled=false}
-}
-
-function savePerson(data,id,ctx){
-  if(!isAdmin()){toast('Only the admin can save changes.');return null}
-  if(!validBorn(data.born)){toast(BORN_MSG);return null}
-  const lp=linkProblem(data,id);if(lp){toast(lp);return null}
-  if(!isConnected(data,id,ctx)){toast(NOT_CONNECTED);return null}
-  const snapshot=JSON.stringify(P);
-  let p;
-  if(id){p=BY[id];Object.assign(p,{name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents})}
-  else{
-    const slug=data.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'person';
-    p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents,spouses:[],added:todayISO()};
-    P.push(p);BY[p.id]=p;markSeenNew(p.id);   /* the admin who adds someone does not get a dot for them */
-  }
-  // spouses are two-way
-  (p.spouses||[]).filter(x=>!data.spouses.includes(x)).forEach(x=>{if(BY[x])BY[x].spouses=BY[x].spouses.filter(s=>s!==p.id)});
-  data.spouses.forEach(x=>{const o=BY[x];if(o&&!o.spouses.includes(p.id))o.spouses.push(p.id)});
-  p.spouses=data.spouses;
-  if(!persist()){P=JSON.parse(snapshot).map(norm);reindex();return null}
-  if(ctx&&ctx.noNav) route(); else go(ctx&&ctx.returnTo?ctx.returnTo:p.id);
-  return p;
-}
-
-/* Rule: a person can't be deleted while a child has no other parent. Delete those children first. */
-const soleChildren=id=>P.filter(c=>c.parents.length===1&&c.parents[0]===id);
-const DEL_BLOCKED=(p,list)=>`${p.name} can’t be deleted yet. ${list.length>1?'These children have':'This child has'} no other parent in the tree: ${list.map(c=>c.name).join(', ')}.\n\nDelete ${list.length>1?'them':'this child'} first, then delete ${first(p)}.`;
-function deletePerson(id){
-  if(!isAdmin())return false;
-  if(soleChildren(id).length){toast(DEL_BLOCKED(BY[id],soleChildren(id)));return false}
-  P=P.filter(p=>p.id!==id);reindex();
-  P.forEach(p=>{p.parents=p.parents.filter(x=>x!==id);p.spouses=p.spouses.filter(x=>x!==id)});
-  persist();
-  location.hash='#/';route();
-  toast('Person deleted.');
-  return true;
-}
-
-/* square crop of the photo, centred slightly high so faces stay in frame */
-function resizeImage(file,max=360){
-  return new Promise((res,rej)=>{
-    const url=URL.createObjectURL(file), img=new Image();
-    img.onload=()=>{
-      const side=Math.min(img.width,img.height), sx=(img.width-side)/2, sy=(img.height-side)*(img.height>img.width?.25:.5);
-      const c=document.createElement('canvas');c.width=c.height=Math.min(max,side);
-      c.getContext('2d').drawImage(img,sx,sy,side,side,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad image'))};
-    img.src=url;
-  });
-}
-
-/* ================= menu: backup, restore, reset ================= */
-const menu=document.getElementById('menu');
-function replaceAll(list,sample){if(!isAdmin())return;P=list.map(norm);reindex();cleanLinks();isSample=sample;persist();location.hash='#/';route()}
-document.getElementById('menuBtn').onclick=()=>menu.showModal();
-menu.querySelector('[data-close]').onclick=()=>menu.close();
-document.getElementById('mExport').onclick=()=>{
-  if(!isAdmin())return;
-  const blob=new Blob([JSON.stringify({app:'rather-family-tree',version:1,people:P},null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='family-tree-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  menu.close();toast('Backup downloaded.');
-};
-document.getElementById('mImport').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    const j=JSON.parse(await f.text()), list=Array.isArray(j)?j:j.people;
-    if(!Array.isArray(list)||list.some(p=>!p||!p.id||!p.name))throw 0;
-    if(!confirm(`Load ${list.length} people from this file? This replaces the tree currently in this browser.`))return;
-    replaceAll(list,false);menu.close();toast('Backup loaded.');
-  }catch(_){toast('That file is not a family tree backup. Choose a file you downloaded from this site.')}
-};
-/* Reset tools are masked for now. They still work: set SHOW_RESET_TOOLS to true to bring the two menu buttons back. */
-const SHOW_RESET_TOOLS=false;
-if(SHOW_RESET_TOOLS){document.getElementById('mEmpty').hidden=false;document.getElementById('mSample').hidden=false}
-const startEmpty=()=>{ if(!SHOW_RESET_TOOLS)return; if(confirm('Remove everyone and start an empty tree? Download a backup first if you want to keep the current people.')){replaceAll([],false);menu.close()} };
-document.getElementById('mEmpty').onclick=startEmpty;
-document.getElementById('mSample').onclick=async()=>{ if(!SHOW_RESET_TOOLS)return; if(confirm('Reload the family tree from GitHub? Changes that are not saved will be lost.')){try{await loadData();location.hash='#/';route();menu.close()}catch(e){toast('Could not reload the tree.')}} };
-
-/* dialogs: close buttons and tap outside */
-const memberDlg=document.getElementById('memberDlg'), reviewDlg=document.getElementById('reviewDlg'), codesDlg=document.getElementById('codesDlg');
-[adminDlg,memberDlg,reviewDlg,codesDlg].forEach(d=>d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close()));
-const $id=id=>document.getElementById(id);
-
-/* admin sign-in */
-const openAdminDlg=()=>{menu.close();$id('adToken').value='';$id('adKey').value='';$id('adErr').textContent='';adminDlg.showModal();$id('adToken').focus()};
-$id('mAdminIn').onclick=openAdminDlg;
-$id('mAdminKey').onclick=openAdminDlg;
-$id('mAdminOut').onclick=async()=>{
-  token='';adminKey='';pending=[];try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(KEY_KEY)}catch(e){}
-  menu.close();syncAdminUI();updateBadge();
-  try{await loadData()}catch(e){}
-  route();toast('Signed out of admin.');
-};
-adminDlg.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();
-  const t=$id('adToken').value.trim(), k=$id('adKey').value.trim(), err=$id('adErr');
-  if(!t&&!(isAdmin()&&k)){err.textContent=isAdmin()?'Enter the suggestions key.':'Paste the token first.';return}
-  if(t){
-    err.textContent='Checking…';
-    try{
-      const r=await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
-      if(r.status===401){err.textContent='GitHub did not accept this token. Check that you copied all of it and that it has not expired.';return}
-      if(!r.ok){err.textContent='Could not check the token ('+r.status+'). Try again.';return}
-      const j=await r.json();
-      if(!(j.permissions&&j.permissions.push)){err.textContent='This token can read the repository but cannot change it. Create it again with “Contents: Read and write” for this repository.';return}
-    }catch(_){err.textContent='Could not reach GitHub. Check your connection.';return}
-    token=t;try{localStorage.setItem(TOKEN_KEY,t)}catch(_){}
-  }
-  if(k){adminKey=k;try{localStorage.setItem(KEY_KEY,k)}catch(_){}}
-  adminDlg.close();syncAdminUI();
-  if(t){try{await loadData()}catch(_){} route();toast('Signed in as admin.')} else toast('Suggestions key saved.');
-  loadPending();
-};
-
-/* member sign-in */
-$id('mGuestName').onclick=async()=>{menu.close();const n=await askGuestName(true);if(n)toast(`Your name is now ${n}.`)};
-$id('mMemberIn').onclick=()=>{menu.close();$id('mbCode').value='';$id('mbErr').textContent='';memberDlg.showModal();$id('mbCode').focus()};
-memberDlg.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();
-  const code=$id('mbCode').value.trim(), err=$id('mbErr');
-  if(!code){err.textContent='Enter your code.';return}
-  err.textContent='Checking…';
-  try{
-    const j=await api('/check',{body:{code}});
-    member={code,name:j.name||''};try{localStorage.setItem(MEMBER_KEY,JSON.stringify(member))}catch(_){}
-    applyServerMe(j.me);
-    memberDlg.close();syncAdminUI();route();toast(`Welcome${member.name?', '+member.name:''}. You can now suggest changes.`);
-  }catch(ex){err.textContent=ex.message}
-};
-$id('mMemberOut').onclick=()=>{member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(e){}menu.close();syncAdminUI();route();toast('Signed out.')};
-
-/* who am I: menu items */
-$id('mMe').onclick=()=>{menu.close();openWhoAmI(false)};
-$id('mHome').onclick=()=>{menu.close();const h=startId();if(h)go(h)};
-
-/* review suggestions (admin) */
-let pending=[];
-const menuBtnEl=$id('menuBtn');
-function updateBadge(){
-  menuBtnEl.classList.toggle('has-pending',pending.length>0);
-  $id('mReview').textContent=pending.length?`Review suggestions (${pending.length})`:'Review suggestions';
-}
-async function loadPending(){
-  if(!(WORKER_URL&&isAdmin()&&adminKey)){pending=[];updateBadge();return}
-  try{pending=(await api('/admin/pending',{method:'GET',admin:true})).items||[]}
-  catch(e){pending=[];if(e.status===401)toast('The suggestions key was not accepted. Set it again from the menu.')}
-  updateBadge();
-}
-const nameOf=id=>BY[id]?BY[id].name:'someone no longer in the tree';
-const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-function describe(item){
-  const pr=item.proposal,d=pr.data,rows=[];
-  const row=(l,v)=>{if(v!==''&&v!=null)rows.push([l,v])};
-  const status=x=>x.deceased?('Passed away'+(x.died?' in '+x.died:'')):'Living';
-  const names=a=>a.map(nameOf).join(' and ');
-  let title;
-  if(pr.type==='link'){
-    const err=linkError(pr);
-    const who=x=>BY[x]?BY[x].name:'someone no longer in the tree';
-    if(pr.rel==='spouse'){title=`Link ${who(pr.a)} and ${who(pr.b)} as husband and wife`}
-    else{
-      const ps=pr.parents.map(i=>BY[i]).filter(Boolean);
-      const role=ps.length===1?(ps[0].g==='f'?'mother':'father'):'parents';
-      title=`Add ${names(pr.parents)} as ${role} of ${who(pr.child)}`;
-    }
-    if(err)return {title,rows:[['Can’t be approved',err==='stale'?'It refers to someone who is no longer in the tree.':err]],broken:true};
-    return {title,rows};
-  }
-  if(pr.type==='add'&&pr.ctx&&pr.ctx.childId){
-    return {title:'Add '+d.name+' as a parent',rows:[['Can’t be approved','A new parent can no longer be added. A father or mother must already be in the tree. Please reject this suggestion.']],broken:true};
-  }
-  if(pr.type==='add'){
-    title='Add '+d.name;
-    row('Gender',d.g==='f'?'Female':'Male');row('Year of birth',d.born);row('Status',status(d));
-    row('Parents',names(d.parents));row('Spouse',names(d.spouses));
-    row('Bio',d.bio);
-  }else{
-    const cur=BY[pr.id];
-    if(!cur){title='Edit a person who is no longer in the tree';return {title,rows,broken:true}}
-    title='Edit '+cur.name;
-    const ch=(l,a,b)=>{if(String(a||'')!==String(b||''))rows.push([l,`${a||'(empty)'} → ${b||'(empty)'}`,{old:a||'',new:b||''}])};
-    ch('Name',cur.name,d.name);ch('Gender',cur.g==='f'?'Female':'Male',d.g==='f'?'Female':'Male');
-    ch('Status',status(cur),status(d));
-    if(cur.born!==d.born)rows.push(['Year of birth',`${cur.born??'(empty)'} → ${d.born??'(empty)'}`]);
-    ch('Parents',names(cur.parents),names(d.parents));
-    ch('Spouses',names([...cur.spouses].sort()),names([...d.spouses].sort()));
-    if(String(cur.bio||'')!==String(d.bio||''))rows.push(['Bio',{next:d.bio||'(empty)',now:cur.bio||'(empty)'}]); /* long text: new first, then current, no arrow */
-    if(!rows.length)rows.push(['Change','No difference from what is in the tree now.']);
-  }
-  return {title,rows};
-}
-/* for the history: an edit also names the changed fields, never their values */
-function historyTitle(it){
-  const x=describe(it), f=it.proposal.type==='edit'?x.rows.map(r=>r[0]).filter(l=>l!=='Change'):[];
-  return f.length?`${x.title}: ${f.join(', ')}`:x.title;
-}
-/* old and new values for the history. Years of birth and death are never kept. */
-function historyChanges(it){
-  const edit_=it.proposal.type==='edit';
-  if(it.proposal.type==='link')return [];
-  const noYear=v=>String(v||'').replace(/ in \d{4}$/,'');
-  return describe(it).rows.filter(r=>r[0]!=='Change'&&(edit_||r[0]!=='Year of birth')).map(r=>{
-    const f=r[0];
-    if(f==='Year of birth')return {f,note:'Changed (not shown on the site)'};
-    let o=r[2]?r[2].old:'', n=r[2]?r[2].new:r[1];
-    if(typeof r[1]==='object'){o=r[1].now;n=r[1].next}
-    if(f==='Status'){o=noYear(o);n=noYear(n);if(edit_&&o===n)return {f,note:'Year changed (not shown on the site)'}}
-    return {f,old:String(o||'').slice(0,8000),new:String(n||'').slice(0,8000)};
-  });
-}
-function renderReview(){
-  const L=$id('rvList');
-  if(!pending.length){L.innerHTML='<p class="empty"><b>Nothing waiting</b>New suggestions from members and guests will appear here.</p>';return}
-  L.innerHTML=pending.map((it,i)=>{
-    const x=describe(it);
-    return `<div class="rv"><div class="rv-h"><b>${esc(x.title)}</b><span>${it.guest?'Guest: ':'From '}${esc(it.name||(it.guest?'no name':'a member'))}${it.at?', '+esc(when(it.at)):''}</span></div>
-      <dl>${x.rows.map(r=>typeof r[1]==='object'?`<dt class="wide">${esc(r[0])}</dt><dd class="wide"><span class="rv-l">Suggested</span><span class="rv-t">${esc(r[1].next)}</span><span class="rv-l">Current</span><span class="rv-t">${esc(r[1].now)}</span></dd>`:`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
-      <div class="rv-b"><button class="btn danger" type="button" data-rej="${i}">Reject</button>${x.broken?'':`<button class="btn primary" type="button" data-app="${i}">Approve</button>`}</div></div>`;
-  }).join('');
-}
-async function applyProposal(it){
-  const pr=it.proposal;
-  if(pr.type==='link'){ if(!applyLink(pr,{noNav:true}))return false }
-  else{
-  const d={...pr.data};
-  d.parents=d.parents.filter(i=>BY[i]);d.spouses=d.spouses.filter(i=>BY[i]);
-  if(!validBorn(d.born)){toast('This suggestion has no year of birth, so it can’t be approved. Reject it and ask them to send it again.');return false}
-  const stale='This suggestion refers to someone who is no longer in the tree, so it can’t be approved. Reject it instead.';
-  if(pr.type==='add'){
-    if(pr.ctx&&pr.ctx.childId){toast('A new parent can no longer be added. Reject this suggestion.');return false}
-    const ctx={noNav:true};
-    d.photo=null;
-    if(!isConnected(d,null,ctx)){toast(stale);return false}
-    if(!savePerson(d,null,ctx))return false;
-  }else{
-    const cur=BY[pr.id]; if(!cur){toast(stale);return false}
-    d.photo=cur.photo;
-    if(!isConnected(d,pr.id,null)){toast(stale);return false}
-    if(!savePerson(d,pr.id,{noNav:true}))return false;
-  }
-  }
-  await chain;                                       /* wait for the save to GitHub */
-  if(dirty){dirty=false;try{await loadData()}catch(e){}route();toast('The change could not be saved to GitHub, so the suggestion was kept. Try approving it again.');return false}
-  return true;
-}
-$id('rvList').onclick=async e=>{
-  const a=e.target.closest('[data-app]'), r=e.target.closest('[data-rej]'); if(!a&&!r)return;
-  const btn=a||r, it=pending[+(btn.dataset.app??btn.dataset.rej)]; if(!it)return;
-  btn.disabled=true;
-  const title=a?historyTitle(it):'', changes=a?historyChanges(it):[];   /* taken before the change is applied */
-  try{
-    if(a){ if(!(await applyProposal(it))){btn.disabled=false;return} }
-    else if(!confirm('Reject this suggestion? It will be deleted.')){btn.disabled=false;return}
-    await api('/admin/decide',{body:a?{key:it.key,approved:true,title,changes}:{key:it.key},admin:true});
-    pending=pending.filter(x=>x!==it);updateBadge();renderReview();
-    toast(a?'Approved and saved to the family tree.':'Suggestion rejected.');
-  }catch(ex){btn.disabled=false;toast(ex.message)}
-};
-$id('mReview').onclick=async()=>{menu.close();await loadPending();renderReview();reviewDlg.showModal()};
-
-/* history of approved suggestions: titles and dates only */
-const histDlg=$id('histDlg');
-histDlg.querySelector('[data-close]').onclick=()=>histDlg.close();
-const fullDate=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
-const histRows=a=>a.map(x=>`<div class="cd"><button class="hs-item" type="button" aria-expanded="false" data-id="${esc(x.id||'')}" data-mid="${esc(x.mid||'')}"><b>${esc(x.title)}</b><span>${esc(fullDate(x.at))} · Show changes</span></button><div class="rv hs-d" hidden></div></div>`).join('');
-const val=(label,v)=>`<span class="rv-l">${label}</span><span class="rv-t">${esc(v||'(empty)')}</span>`;
-async function toggleDetail(btn){
-  const box=btn.nextElementSibling, open=box.hidden;
-  box.hidden=!open;btn.setAttribute('aria-expanded',open);
-  if(!open||box.dataset.done)return;
-  box.textContent='Loading…';
-  try{
-    const id=btn.dataset.id;
-    const j=isAdmin()?await api('/admin/history/detail',{body:{mid:btn.dataset.mid,id},admin:true}):await api('/history/detail',{body:{code:member.code,id}});
-    const isEdit=btn.querySelector('b').textContent.startsWith('Edit ');
-    box.innerHTML=(j.changes||[]).length?`<dl>${j.changes.map(c=>`<dt class="wide">${esc(c.f)}</dt><dd class="wide">${c.note?esc(c.note):(isEdit?val('Old',c.old):'')+val('New',c.new)}</dd>`).join('')}</dl>`:'<p class="linknote">No further details were recorded.</p>';
-    box.dataset.done='1';
-  }catch(e){memberGone(e);box.innerHTML=`<p class="err">${esc(e.message)}</p>`}
-}
-const totalText=n=>`${n} approved suggestion${n===1?'':'s'}`;
-function openHist(title){$id('hsTitle').textContent=title;$id('hsList').innerHTML='<p class="linknote">Loading…</p>';menu.close();histDlg.showModal()}
-async function loadMine(){
-  if(!member||isAdmin())return null;
-  const items=(await api('/history',{body:{code:member.code}})).items||[];
-  $id('mMine').textContent=`My changes (${items.length})`;
-  return items;
-}
-function memberGone(e){if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}}
-$id('menuBtn').addEventListener('click',()=>{$id('mMine').textContent='My changes';loadMine().catch(memberGone)});
-$id('mMine').onclick=async()=>{
-  openHist('My changes');
-  try{const a=await loadMine();$id('hsList').innerHTML=a.length?`<p class="linknote">${totalText(a.length)}</p>`+histRows(a):'<p class="linknote">No approved changes yet.</p>'}
-  catch(e){memberGone(e);$id('hsList').innerHTML=`<p class="err">${esc(e.message)}</p>`}
-};
-let histPeople=[];
-function showPeople(){
-  $id('hsTitle').textContent='Approved suggestions';
-  $id('hsList').innerHTML=histPeople.length?histPeople.map((m,i)=>`<button class="btn ghost wide hs-row" type="button" data-hs="${i}">${esc(m.name)}: ${m.items.length}</button>`).join(''):'<p class="linknote">No members yet.</p>';
-}
-$id('mHistory').onclick=async()=>{
-  openHist('Approved suggestions');
-  try{
-    const [c,h]=await Promise.all([api('/admin/codes',{method:'GET',admin:true}),api('/admin/history',{method:'GET',admin:true})]);
-    const by=new Map((c.codes||[]).map(x=>[x.mid,{name:x.name||'Unnamed',items:[]}]));
-    (h.items||[]).forEach(x=>{if(!by.has(x.mid))by.set(x.mid,{name:(x.name||'A member')+' (code removed)',items:[]});by.get(x.mid).items.push(x)});
-    histPeople=[...by.values()].sort((a,b)=>b.items.length-a.items.length||a.name.localeCompare(b.name));
-    showPeople();
-  }catch(e){$id('hsList').innerHTML=`<p class="err">${esc(e.message)}</p>`}
-};
-$id('hsList').onclick=e=>{
-  const it=e.target.closest('.hs-item');if(it)return toggleDetail(it);
-  if(e.target.closest('[data-back]'))return showPeople();
-  const b=e.target.closest('[data-hs]');if(!b)return;
-  const m=histPeople[+b.dataset.hs];
-  $id('hsTitle').textContent=m.name;
-  $id('hsList').innerHTML=`<button class="btn ghost hs-row" type="button" data-back>Back to all members</button><p class="linknote">${totalText(m.items.length)}</p>`+histRows(m.items);
-};
-
-/* member codes (admin) */
-async function renderCodes(){
-  const L=$id('cdList');L.innerHTML='<p class="linknote">Loading…</p>';
-  try{
-    const codes=(await api('/admin/codes',{method:'GET',admin:true})).codes||[];
-    L.innerHTML=codes.length?codes.map(c=>`<div class="cd"><div><b>${esc(c.name||'Unnamed')}</b><span class="code">${esc(c.code)}</span></div><button class="btn ghost" type="button" data-copy="${esc(c.code)}">Copy</button><button class="btn ghost" type="button" data-reset="${esc(c.code)}">Reset code</button><button class="btn danger" type="button" data-del="${esc(c.code)}">Remove</button></div>`).join(''):'<p class="linknote">No codes yet. Add the first member below.</p>';
-  }catch(e){L.innerHTML=`<p class="err">${esc(e.message)}</p>`}
-}
-$id('mCodes').onclick=()=>{menu.close();$id('cdErr').textContent='';$id('cdName').value='';codesDlg.showModal();renderCodes()};
-$id('cdForm').onsubmit=async e=>{
-  e.preventDefault();const name=$id('cdName').value.trim(),err=$id('cdErr');
-  if(!name){err.textContent='Enter their name.';return}
-  err.textContent='';
-  try{const j=await api('/admin/codes',{body:{name},admin:true});$id('cdName').value='';await renderCodes();toast(`Code for ${j.name}: ${j.code}`)}
-  catch(ex){err.textContent=ex.message}
-};
-$id('cdList').onclick=async e=>{
-  const c=e.target.closest('[data-copy]'), d=e.target.closest('[data-del]'), z=e.target.closest('[data-reset]');
-  if(z&&confirm('Reset this code? The old code stops working. Their history is kept.')){
-    try{const j=await api('/admin/codes/reset',{body:{code:z.dataset.reset},admin:true});await renderCodes();toast(`New code for ${j.name}: ${j.code}`)}catch(ex){toast(ex.message)}
-  }
-  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Code copied.')}catch(_){toast('Code: '+c.dataset.copy)}}
-  if(d&&confirm('Remove this code? That person can no longer send suggestions.')){
-    try{await api('/admin/codes/delete',{body:{code:d.dataset.del},admin:true});renderCodes()}catch(ex){toast(ex.message)}
-  }
-};
-document.getElementById('mLocal').onclick=()=>{
-  try{
-    const list=JSON.parse(localStorage.getItem(OLD_KEY));
-    if(!Array.isArray(list)||!confirm(`Replace the family tree with the ${list.length} people saved in this browser? This saves them to GitHub.`))return;
-    replaceAll(list,false);menu.close();
-  }catch(_){toast('Could not read the changes saved in this browser.')}
-};
-
-
-/* ================= linking people already in the tree ================= */
-const STALE='stale';
-const AGE_MSG='The dates look wrong: a parent can’t be younger than their child.';
-const youngerParent=(parent,child)=>!!(parent&&child&&parent.born!=null&&child.born!=null&&parent.born>child.born);
-const ancestors=ids=>{const out=new Set(),q=[...ids];while(q.length){const c=BY[q.pop()];if(!c)continue;c.parents.forEach(x=>{if(!out.has(x)){out.add(x);q.push(x)}})}return out};
-const siblingIds=(id,parents)=>new Set(P.filter(p=>p.id!==id&&p.parents.some(x=>(parents||[]).includes(x))).map(p=>p.id));
-const parentObjs=p=>p.parents.map(i=>BY[i]).filter(Boolean);
-const fatherOf=p=>parentObjs(p).find(x=>x.g==='m')||parentObjs(p)[0]||null;
-const relText=p=>{
-  const f=fatherOf(p); if(f) return (p.g==='f'?'Daughter':'Son')+' of '+f.name;
-  const sp=p.spouses.map(i=>BY[i]).find(Boolean); return sp?(p.g==='f'?'Wife':'Husband')+' of '+sp.name:'';
-};
-const namesOf=a=>a.map(x=>x.name).join(' and ');
-
-/* who can be chosen */
-function spouseCands({id=null,g,parents=[],have}){
-  const bad=new Set(have!==undefined?have:(id&&BY[id]?BY[id].spouses:[]));
-  if(id){bad.add(id);ancestors([id]).forEach(x=>bad.add(x));descendants(id).forEach(x=>bad.add(x));siblingIds(id,parents).forEach(x=>bad.add(x))}
-  else{parents.forEach(x=>bad.add(x));ancestors(parents).forEach(x=>bad.add(x))}
-  return P.filter(p=>!bad.has(p.id)&&p.g!==g);
-}
-/* a son or daughter who already has one parent can be linked to that parent's spouse (the other parent) */
-function childCands(pid){
-  const p=BY[pid],bad=new Set([pid,...p.spouses]);
-  ancestors([pid]).forEach(x=>bad.add(x));descendants(pid).forEach(x=>bad.add(x));siblingIds(pid,p.parents).forEach(x=>bad.add(x));
-  return P.filter(c=>{
-    if(bad.has(c.id)||c.parents.length!==1) return false;
-    const o=parentObjs(c)[0];
-    return !!o&&o.g!==p.g&&o.spouses.includes(pid);
-  });
-}
-
-/* the rules, checked before a link is sent and again when it is applied */
-function checkSpouse(aId,bId){
-  const a=BY[aId],b=BY[bId]; if(!a||!b) return STALE;
-  if(a.spouses.includes(bId)) return 'These two people are already married.';
-  if(a.g===b.g) return 'A husband and wife must be a man and a woman.';
-  if(!spouseCands({id:aId,g:a.g,parents:a.parents}).some(x=>x.id===bId)) return 'These two people are close family, so they can’t be linked as husband and wife.';
-  return '';
-}
-function checkParents(childId,parentIds){
-  const c=BY[childId]; if(!c||!parentIds.length||parentIds.some(i=>!BY[i])) return STALE;
-  if(parentIds.some(i=>c.parents.includes(i))) return 'That person is already a parent of '+first(c)+'.';
-  const all=[...new Set([...c.parents,...parentIds])].map(i=>BY[i]);
-  if(all.length>2) return 'A person can have only two parents.';
-  if(all.length===2&&!all[0].spouses.includes(all[1].id)) return PAIR_MSG;
-  if(all.filter(x=>x.g==='m').length>1||all.filter(x=>x.g==='f').length>1) return 'A person can have only one father and one mother.';
-  const below=descendants(childId);
-  for(const i of parentIds){
-    if(i===childId||below.has(i)) return 'A person can’t be their own ancestor.';
-    if(youngerParent(BY[i],c)) return AGE_MSG;
-  }
-  return '';
-}
-const linkError=l=>l.rel==='spouse'?checkSpouse(l.a,l.b):checkParents(l.child,l.parents||[]);
-
-/* rule for the form: parents can't be younger than the child, and the other parent's place must be free.
-   Only links that are new or changed are checked, so older entries can still be edited. */
-function linkProblem(data,id){
-  const cur=id?BY[id]:null, me={born:data.born};
-  const toCheck=(cur&&cur.born===data.born)?data.parents.filter(x=>!cur.parents.includes(x)):data.parents;
-  if(toCheck.some(x=>youngerParent(BY[x],me))) return AGE_MSG;
-  if(cur&&cur.born!==data.born&&kids(id).some(c=>youngerParent(me,c))) return AGE_MSG;
-  if(data.parents.length===2&&(!cur||data.parents.some(x=>!cur.parents.includes(x)))){
-    const [a,b]=data.parents.map(i=>BY[i]);
-    if(a&&b&&!a.spouses.includes(b.id)) return PAIR_MSG;
-  }
-  if(data.spouses.some(sp=>(!cur||!cur.spouses.includes(sp))&&BY[sp]&&BY[sp].g===data.g)) return 'A husband and wife must be a man and a woman. Check the gender or the spouse.';
-  return '';
-}
-
-/* apply a link as the admin: one commit */
-function applyLink(l,{noNav=false}={}){
-  if(!isAdmin()){toast('Only the admin can save changes.');return false}
-  const err=linkError(l);
-  if(err){toast(err===STALE?'This refers to someone who is no longer in the tree.':err);return false}
-  const snapshot=JSON.stringify(P);
-  if(l.rel==='spouse'){const a=BY[l.a],b=BY[l.b];a.spouses.push(b.id);b.spouses.push(a.id)}
-  else{
-    const c=BY[l.child];
-    l.parents.forEach(i=>{if(!c.parents.includes(i))c.parents.push(i)});
-  }
-  if(!persist()){P=JSON.parse(snapshot).map(norm);reindex();return false}
-  if(!noNav)route();
-  return true;
-}
-/* a guest gives a name (remembered in this browser) so the admin knows who sent the suggestion */
-const GUEST_KEY=MEMBER_KEY+'-guest';
-function savedGuest(){try{return (localStorage.getItem(GUEST_KEY)||'').trim()}catch(_){return ''}}
-/* the saved name is used without asking. The box opens only the first time, or from "Change my name" in the menu (force). */
-function askGuestName(force){
-  if(!force&&savedGuest())return Promise.resolve(savedGuest());
-  return new Promise(res=>{
-    const d=$id('guestDlg'),i=$id('gdName'),e=$id('gdErr');
-    i.value=savedGuest();e.textContent='';
-    let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
-    d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(!n){e.textContent='Please enter your name so the admin knows who sent this.';i.focus();return}try{localStorage.setItem(GUEST_KEY,n)}catch(_){}syncAdminUI();fin(n)};
-    $id('gdCancel').onclick=()=>fin(null);
-    d.onclose=()=>fin(null);
-    d.showModal();
-  });
-}
-async function sendLink(l,guest){
-  await api('/submit',{body:{code:member?member.code:undefined,guest,proposal:{...l,type:'link'}}});
-}
-/* admin: save now. member: send for approval. Returns undefined when done, or {stay:true,error} to keep the list open. */
-async function commitLink(l,doneMsg){
-  const err=linkError(l);
-  if(err) return {error:err===STALE?'This refers to someone who is no longer in the tree.':err};
-  if(isAdmin()){ if(!applyLink(l)) return {stay:true}; toast(doneMsg); return }
-  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return {stay:true}}
-  try{await sendLink(l,guest);toast('Sent for approval'+(guest?' as '+guest:'')+'. It will show in the tree once the admin approves it.')}
-  catch(e){
-    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
-    return {error:e.message};
-  }
-}
-
-/* link several children to one parent. All are checked first. Admin: one commit. Member: one suggestion for each child. */
-async function linkChildren(p,ids){
-  const links=ids.map(id=>({rel:'parents',child:id,parents:[p.id]}));
-  for(const l of links){
-    const e=linkError(l);
-    if(e) return {error:e===STALE?'This refers to someone who is no longer in the tree.':`${BY[l.child].name}: ${e}`};
-  }
-  const n=links.length, word=n===1?'child':'children';
-  if(isAdmin()){
-    const snapshot=JSON.stringify(P);
-    links.forEach(l=>BY[l.child].parents.push(p.id));
-    if(!persist()){P=JSON.parse(snapshot).map(norm);reindex();return {stay:true}}
-    route();toast(`${n} ${word} added to ${first(p)}.`);return;
-  }
-  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return {stay:true}}
-  let sent=0;
-  try{
-    for(const l of links){
-      await sendLink(l,guest);sent++;
-      PK&&PK.sel.delete(l.child);
-      if(PK)PK.people=PK.people.filter(c=>c.id!==l.child);   /* sent ones leave the list, so none is sent twice */
-    }
-    toast(`${n} ${word} sent for approval${guest?' as '+guest:''}.`);
-  }catch(e){
-    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
-    return {error:(sent?`${sent} of ${n} sent. The rest were not: `:'')+e.message};
-  }
-}
-
-/* small question box that returns the answer */
-const choiceDlg=document.getElementById('choiceDlg');
-function askChoice(title,msg,buttons){
-  return new Promise(res=>{
-    document.getElementById('chTitle').textContent=title;
-    document.getElementById('chMsg').textContent=msg;
-    const box=document.getElementById('chBtns');box.innerHTML='';
-    let done=false;const fin=v=>{if(done)return;done=true;choiceDlg.onclose=null;if(choiceDlg.open)choiceDlg.close();res(v)};
-    buttons.forEach(b=>{const el=document.createElement('button');el.type='button';el.className='btn '+(b.cls||'ghost');el.textContent=b.label;el.onclick=()=>fin(b.value);box.appendChild(el)});
-    choiceDlg.onclose=()=>fin(null);
-    choiceDlg.showModal();
-  });
-}
-const spouseNames=x=>namesOf((x.spouses||[]).map(i=>BY[i]).filter(Boolean));
-async function confirmExtraSpouse(p,s){
-  const m=[];
-  if(s.spouses.length)m.push(`${s.name} is already married to ${spouseNames(s)}.`);
-  if(p.spouses.length)m.push(`${p.name} is already married to ${spouseNames(p)}.`);
-  if(!m.length) return true;
-  return (await askChoice('Add another spouse?',`${m.join('\n')}\n\nAdd ${s.name} as an additional spouse of ${p.name}?`,[{label:'Yes, add',value:true,cls:'primary'},{label:'Cancel',value:false}]))===true;
-}
-
-/* the search box with a tappable list */
-const pk=document.getElementById('picker'),pkQ=document.getElementById('pkQ'),pkList=document.getElementById('pkList'),pkErr=document.getElementById('pkErr'),pkNew=document.getElementById('pkNew'),pkFoot=document.getElementById('pkFoot');
-let PK=null;
-function openPicker(o){
-  PK=o;document.getElementById('pkSkipBar').hidden=!o.skipText;document.getElementById('pkSkip').textContent=o.skipText||'';document.getElementById('pkTitle').textContent=o.title;document.getElementById('pkHint').textContent=o.hint||'';pkQ.value='';pkErr.textContent='';pkFoot.hidden=!o.onNew;
-  o.sel=new Set();o.busy=false;
-  renderPicker();pk.showModal();pkQ.focus();
-}
-const pkMatches=()=>{
-  const q=pkQ.value.trim().toLowerCase();
-  const hit=p=>{if(!q)return true;if(PK.nameOnly)return p.name.toLowerCase().includes(q);const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
-  return PK.people.filter(hit).sort((a,b)=>a.name.localeCompare(b.name)||relText(a).localeCompare(relText(b))).slice(0,150);
-};
-/* the buttons under a list where several people can be ticked */
-function pkButtons(){
-  const multi=!!PK.onAddMany&&PK.people.length>0, all=document.getElementById('pkAll'), add=document.getElementById('pkAdd');
-  all.hidden=add.hidden=!multi;
-  pkNew.className='btn '+(multi?'ghost':'primary');
-  if(!multi)return;
-  const shown=pkMatches(), n=PK.sel.size;
-  all.textContent=shown.length&&shown.every(p=>PK.sel.has(p.id))?'Clear all':'Select all';
-  all.disabled=!shown.length||PK.busy;
-  add.textContent=n?`Add ${n} ${n===1?'child':'children'}`:'Add selected';
-  add.disabled=!n||PK.busy;
-}
-function renderPicker(){
-  if(!PK)return;
-  const q=pkQ.value.trim().toLowerCase();
-  const list=pkMatches(), multi=!!PK.onAddMany;
-  const total=PK.people.length;
-  pkList.innerHTML=list.length
-    ?list.map(p=>`<button class="pkrow" type="button" data-pk="${esc(p.id)}"${multi?` aria-pressed="${PK.sel.has(p.id)}"`:''}>${multi?'<span class="pktick" aria-hidden="true"></span>':''}${avatar(p,40)}<span><span class="pkn">${esc(p.name)}</span><span class="pks">${esc(relText(p))}</span></span></button>`).join('')+(total>150&&list.length===150?'<p class="hint">Keep typing to narrow the list.</p>':'')
-    :`<p class="empty">${q?'No one in the list matches. ':(PK.empty||'No one in the tree can be chosen here. ')}${PK.onNew?'You can add them as a new person below.':''}</p>`;
-  if(PK.onNew)pkNew.textContent=q?`+ Add “${pkQ.value.trim()}” as a new person`:'+ Add a new person';
-  pkButtons();
-}
-async function pkRun(fn){
-  pkErr.textContent='';
-  let r; try{r=await fn()}catch(e){r={error:e.message}}
-  if(r&&r.error){pkErr.textContent=r.error;return}
-  if(r&&r.stay)return;
-  pk.close();
-}
-pkQ.addEventListener('input',()=>{pkErr.textContent='';renderPicker()});
-pkList.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!PK||PK.busy||!BY[b.dataset.pk])return;
-  if(!PK.onAddMany){pkRun(()=>PK.onPick(BY[b.dataset.pk]));return}
-  const id=b.dataset.pk, on=!PK.sel.has(id);
-  if(on)PK.sel.add(id);else PK.sel.delete(id);
-  b.setAttribute('aria-pressed',on);pkErr.textContent='';pkButtons();   /* no redraw, so the list stays where it was scrolled */
-});
-document.getElementById('pkAll').onclick=()=>{
-  const shown=pkMatches(), clear=shown.every(p=>PK.sel.has(p.id));
-  shown.forEach(p=>clear?PK.sel.delete(p.id):PK.sel.add(p.id));
-  pkErr.textContent='';renderPicker();
-};
-document.getElementById('pkAdd').onclick=async()=>{
-  const o=PK;if(!o||o.busy||!o.sel.size)return;
-  o.busy=true;pkButtons();
-  await pkRun(()=>o.onAddMany([...o.sel]));
-  o.busy=false;if(PK===o)renderPicker();
-};
-pkNew.addEventListener('click',()=>{if(PK&&PK.onNew)pkRun(()=>PK.onNew(pkQ.value.trim()))});
-document.getElementById('pkClose').onclick=()=>pk.close();
-document.getElementById('pkSkip').onclick=()=>{const o=PK;if(o&&o.onSkip)o.onSkip();pk.close()};
-pk.addEventListener('close',()=>{const o=PK;PK=null;if(o&&o.onClose)o.onClose()});
-
-/* Edit menu on a person's page: Edit details, Add spouse, Add son or daughter */
-const em=document.getElementById('editMenu');
-function openEditMenu(p){
-  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
-  document.getElementById('emTitle').textContent='Edit '+p.name;
-  document.getElementById('emItems').innerHTML=`<button class="btn ghost" type="button" data-edit="${p.id}">Edit details</button>
-    <button class="btn ghost" type="button" data-add="spouse">${p.spouses.length?'Add another spouse':'Add spouse'}</button>
-    <button class="btn ghost" type="button" data-add="child">Add offspring</button>`;
-  em.showModal();
-}
-document.getElementById('emClose').onclick=()=>em.close();
-
-/* Add spouse and Add son or daughter. A new person can only be a spouse or a son or daughter.
-   A father or mother is never added: they are linked from people already in the tree. */
-async function startAdd(kind,p){
-  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
-  if(kind!=='spouse'&&kind!=='child') return;
-  const f=first(p);
-  const T=kind==='spouse'?`Add a spouse for ${f}`:`Add offspring of ${f}`;
-  const people=kind==='spouse'?spouseCands({id:p.id,g:p.g,parents:p.parents}):childCands(p.id);
-  openPicker({title:T,people,nameOnly:kind==='spouse',
-    hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'Tick the offspring who are missing this parent, then tap Add. Or add a new person.',
-    onAddMany:kind==='child'?ids=>linkChildren(p,ids):null,
-    onPick:async q=>{
-      if(kind==='spouse'){
-        const e=checkSpouse(p.id,q.id); if(e) return {error:e};
-        if(!(await confirmExtraSpouse(p,q))) return {stay:true};
-        return commitLink({rel:'spouse',a:p.id,b:q.id},`${q.name} is now a spouse of ${f}.`);
-      }
-    },
-    onNew:async name=>{
-      if(kind==='spouse'){
-        openEditor({prefill:{name,g:p.g==='m'?'f':'m',spouses:[p.id]},ctx:{returnTo:p.id,hideSpouses:true,hideParents:true},title:T});return;
-      }
-      let parents=[p.id];
-      const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
-      if(sps.length===1)parents=[p.id,sps[0].id];
-      else if(sps.length>1){
-        const pick=await askChoice('Who is the other parent?',`${p.name} has more than one spouse. Who is the other parent of the new child?`,[...sps.map(x=>({label:x.name,value:x.id})),{label:'Not listed',value:'none'},{label:'Cancel',value:null}]);
-        if(pick===null) return {stay:true};
-        if(pick!=='none')parents=[p.id,pick];
-      }
-      openEditor({prefill:{name,parents},ctx:{returnTo:p.id},title:T});
-    }
-  });
-}
-
-/* ================= events ================= */
-document.addEventListener('click',e=>{
-  if(e.target.id==='noteEmpty'){startEmpty();return}
-  const mn=e.target.closest('[data-menu]');
-  if(mn){const p=BY[mn.dataset.menu];if(p)openEditMenu(p);return}
-  const add=e.target.closest('[data-add]');
-  if(add){
-    const p=BY[curId()||homeId()]; if(!p)return;
-    if(em.hasAttribute('open'))em.close();
-    startAdd(add.dataset.add,p);
-    return;
-  }
-  const edit=e.target.closest('[data-edit]'); if(edit){if(em.hasAttribute('open'))em.close();openEditor({id:edit.dataset.edit});return}
-  const t=e.target.closest('[data-id]'); if(t) go(t.dataset.id);
-});
-document.getElementById('addPerson').onclick=()=>openEditor({});
-document.getElementById('back').onclick=()=>{history.length>1?history.back():location.hash='#/'};
-document.getElementById('verNote').textContent='Version '+VERSION;
-const newsDlg=document.getElementById('newsDlg');
-newsDlg.querySelector('[data-close]').onclick=()=>newsDlg.close();
-newsDlg.addEventListener('click',e=>{ if(e.target===newsDlg) newsDlg.close() });
-document.getElementById('mNews').onclick=()=>{
-  const list=myNews();
-  document.getElementById('nwList').innerHTML=list.map(n=>`<div class="cd nw"><b>Version ${esc(n.v)}</b><span>${esc(n.date)}</span><ul>${n.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')||'<p class="linknote">Nothing new yet.</p>';
-  if(list.length){newsSeen=list[0].v;try{localStorage.setItem(NEWS_KEY,newsSeen)}catch(e){}}
-  newsBadge();menu.close();newsDlg.showModal();
-};
-const newPDlg=document.getElementById('newPDlg');
-document.getElementById('mNewP').onclick=()=>{
-  const list=newPeople();
-  document.getElementById('npList').innerHTML=list.length
-    ?list.map(p=>`<button class="row" type="button" data-id="${esc(p.id)}">${avatar(p,48)}<span class="meta"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(relText(p))}</div><div class="sub">${esc(addedText(p))}</div></span></button>`).join('')
-    :`<p class="linknote">No one has been added in the last ${NEW_DAYS} days.</p>`;
-  list.forEach(p=>markSeenNew(p.id));newPeopleBadge();   /* opening the list clears the dot */
-  menu.close();newPDlg.showModal();
-};
-document.getElementById('npList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;newPDlg.close();go(b.dataset.id)};
-newPDlg.querySelector('[data-close]').onclick=()=>newPDlg.close();
-newPDlg.addEventListener('click',e=>{ if(e.target===newPDlg) newPDlg.close() });
-document.getElementById('home').onclick=()=>{const h=homeId();h?go(h):route()};
-document.getElementById('listBtn').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};
-qEl.addEventListener('input',()=>renderList(curId()));
-addEventListener('hashchange',route);
-addEventListener('resize',alignKids);
-addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
-[menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
-/* the edit window never closes by a tap outside or by Esc: only Save, Send for approval, Cancel or Delete close it, so typed text is not lost by accident */
-ed.addEventListener('cancel',e=>e.preventDefault());
-/* the edit window can be moved by dragging its title bar (mouse, finger or pen). It is a modal dialog, so it always stays above the page and above the pickers opened from it, and it can't be dragged out of reach: the title bar always stays on screen */
-(()=>{
-  let g=null,tx=0,ty=0;
-  ed.addEventListener('pointerdown',e=>{
-    const h=e.target.closest('.dhead'); if(!h||e.target.closest('button')||(e.button!==undefined&&e.button!==0))return;
-    const r=ed.getBoundingClientRect();
-    g={id:e.pointerId,x:e.clientX,y:e.clientY,r,tx,ty,h};
-    try{h.setPointerCapture(e.pointerId)}catch(_){}
-    e.preventDefault();
-  });
-  ed.addEventListener('pointermove',e=>{
-    if(!g||e.pointerId!==g.id)return;
-    const vw=innerWidth,vh=innerHeight,r=g.r;
-    let dx=e.clientX-g.x,dy=e.clientY-g.y;
-    dx=Math.max(-(r.left+r.width-80),Math.min(vw-80-r.left,dx));   /* keep 80px of the window on screen sideways */
-    dy=Math.max(-r.top,Math.min(vh-60-r.top,dy));                   /* title bar never leaves the screen */
-    tx=g.tx+dx;ty=g.ty+dy;
-    ed.style.transform=`translate(${tx}px,${ty}px)`;
-  });
-  const end=e=>{if(g&&e.pointerId===g.id){try{g.h.releasePointerCapture(e.pointerId)}catch(_){}g=null}};
-  ed.addEventListener('pointerup',end);ed.addEventListener('pointercancel',end);
-  new MutationObserver(()=>{if(!ed.open){tx=0;ty=0;g=null}}).observe(ed,{attributes:true,attributeFilter:['open']});
-})();
-/* ================= how are we related? ================= */
-const relDlg=$id('relDlg'), relPick=['',''];
-const sexed=(p,m,f)=>p.g==='f'?f:m;
-const greats=n=>'great-'.repeat(Math.max(0,n));
-const ordinal=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][n]||n+'th';
-/* every ancestor (and the person) with the steps to reach them */
-function upLines(id){
-  const m=new Map([[id,[id]]]), q=[id];
-  while(q.length){const x=q.shift();for(const y of BY[x].parents)if(BY[y]&&!m.has(y)){m.set(y,[...m.get(x),y]);q.push(y)}}
-  return m;
-}
-/* what b is to a by blood, or null */
-function blood(a,b){
-  const A=upLines(a), B=upLines(b);let best=null;
-  for(const [c,up] of A){const down=B.get(c);if(down&&(!best||up.length+down.length<best.up.length+best.down.length))best={up,down}}
-  if(!best)return null;
-  const x=best.up.length-1, y=best.down.length-1, p=BY[b];
-  const line=(n,word)=>n===1?word:greats(n-2)+'grand'+word;
-  let term;
-  if(!x&&!y)return null;
-  else if(!x)term=line(y,sexed(p,'son','daughter'));
-  else if(!y)term=line(x,sexed(p,'father','mother'));
-  else if(x===1&&y===1){
-    const pa=BY[a].parents, pb=p.parents;
-    term=(pa.length===2&&pb.length===2&&pa.filter(i=>pb.includes(i)).length===1?'half-':'')+sexed(p,'brother','sister');
-  }
-  else if(x===1)term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
-  else if(y===1)term=greats(x-2)+sexed(p,'uncle','aunt');
-  else{const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' ('+(['','one','two','three','four','five'][r]||r)+' generation'+(r>1?'s':'')+' apart)':'')}
-  return {term,path:[...best.up,...best.down.slice(0,-1).reverse()]};
-}
-/* shortest chain through any family link, for people connected only by marriage */
-function linkPath(a,b){
-  const seen=new Map([[a,[a]]]), q=[a];
-  while(q.length){
-    const x=q.shift();if(x===b)return seen.get(x);
-    for(const y of [...BY[x].parents,...BY[x].spouses,...kids(x).map(k=>k.id)])if(BY[y]&&!seen.has(y)){seen.set(y,[...seen.get(x),y]);q.push(y)}
-  }
-  return null;
-}
-function relation(a,b){
-  const A=BY[a].name, B=BY[b].name, say=t=>`${B} is ${A}’s ${t}.`;
-  if(BY[a].spouses.includes(b))return {text:say(sexed(BY[b],'husband','wife')),path:[a,b]};
-  const r=blood(a,b);if(r)return {text:say(r.term),path:r.path};
-  for(const s of BY[a].spouses){const t=BY[s]&&blood(s,b);if(t)return {text:`${B} is the ${t.term} of ${A}’s ${sexed(BY[s],'husband','wife')}, ${BY[s].name}.`,path:[a,...t.path]}}
-  for(const s of BY[b].spouses){const t=BY[s]&&blood(a,s);if(t)return {text:`${B} is the ${sexed(BY[b],'husband','wife')} of ${A}’s ${t.term}, ${BY[s].name}.`,path:[...t.path,b]}}
-  const path=linkPath(a,b);
-  return path?{text:`${A} and ${B} are connected through marriage.`,path}:{text:`No connection is recorded between ${A} and ${B}.`,path:[]};
-}
-const stepWord=(from,to)=>{const p=BY[to];return BY[from].parents.includes(to)?sexed(p,'Father','Mother'):BY[from].spouses.includes(to)?sexed(p,'Husband','Wife'):sexed(p,'Son','Daughter')};
-const childOf=p=>{const f=BY[p.parents[0]];if(f)return sexed(p,'Son','Daughter')+' of '+f.name;const s=BY[p.spouses[0]];return s?sexed(p,'Husband','Wife')+' of '+s.name:''};
-function showRelation(){
-  const out=$id('relOut'), [a,b]=relPick;
-  if(!BY[a]||!BY[b]){out.innerHTML='';return}
-  if(a===b){out.innerHTML='<p class="linknote">Pick two different people.</p>';return}
-  const r=relation(a,b), link=location.origin+location.pathname+'#/rel/'+encodeURIComponent(a)+'/'+encodeURIComponent(b);
-  out.innerHTML=`<p class="rel-ans">${esc(r.text)}</p><ol class="rel-path">${r.path.map((id,i)=>`<li><span>${i?stepWord(r.path[i-1],id):'Start'}</span><button type="button" data-go="${esc(id)}">${esc(BY[id].name)}</button></li>`).join('')}</ol>
-    <a class="btn wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(r.text+'\n'+link))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a>`;
-}
-function setRel(i,id){relPick[i]=BY[id]?id:'';$id('rel'+i).value=BY[id]?BY[id].name:'';$id('relList'+i).innerHTML=''}
-function openRelation(a,b){setRel(0,a);setRel(1,b);showRelation();menu.close();relDlg.showModal()}
-[0,1].forEach(i=>{
-  $id('rel'+i).oninput=e=>{
-    relPick[i]='';showRelation();
-    const words=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits=words.length?P.filter(p=>words.every(w=>(p.name+' '+childOf(p)).toLowerCase().includes(w))).slice(0,6):[];
-    $id('relList'+i).innerHTML=hits.map(p=>`<button type="button" data-pick="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(childOf(p))}</span></button>`).join('')||(words.length?'<p class="linknote">No one found.</p>':'');
-  };
-});
-relDlg.onclick=e=>{
-  if(e.target===relDlg||e.target.closest('[data-close]'))return relDlg.close();
-  const pick=e.target.closest('[data-pick]'), to=e.target.closest('[data-go]');
-  if(pick){setRel(+pick.parentNode.id.slice(-1),pick.dataset.pick);showRelation()}
-  if(to){relDlg.close();go(to.dataset.go)}
-};
-$id('mRel').onclick=()=>openRelation(curId()||'','');
-/* a shared result: #/rel/first/second */
-function relFromHash(){
-  const m=location.hash.match(/^#\/rel\/([^/]+)\/([^/]+)$/);if(!m)return;
-  const a=decodeURIComponent(m[1]), b=decodeURIComponent(m[2]);
-  history.replaceState(null,'',BY[a]?'#/p/'+a:'#/');route();
-  if(BY[a]&&BY[b])openRelation(a,b);
-}
-addEventListener('hashchange',relFromHash);
-
-boot().then(relFromHash);
-</script>
-<script src="install.js"></script>
-</body>
-</html>
+   if(TOKEN){await commit(function(a){return upsert(a,o)},(id?'Edit ':'Add ')+n);dlg.close();render()}
+   else{await wk('/suggest',{method:'POST',body:JSON.stringify({kind:id?'edit':'add',person:o})});pop('<h2>Thank you</h2><p>Your suggestion was sent. It will appear in the tree after the admin approves it.</p><div class="row"><button class="btn" id="x">Close</button></div>')}
+  }catch(e){b.disabled=false;b.textContent=t;$('#er').textContent=e.message}};
+ if($('#del'))$('#del').onclick=async function(){
+  if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Tap again to delete';return}
+  try{await commit(function(a){a=a.filter(function(x){return x.id!==id});a.forEach(function(x){['father','mother','spouse'].forEach(function(k){if(x[k]===id)x[k]=''})});return a},'Delete '+p.name);dlg.close();render()}catch(e){$('#er').textContent=e.message}}}
+/* ---------- Relationship ---------- */
+function anc(id){var m={},st=[[id,0]];while(st.length){var c=st.pop(),p=get(c[0]);if(!p||(m[c[0]]!==undefined&&m[c[0]]<=c[1]))continue;m[c[0]]=c[1];if(p.father)st.push([p.father,c[1]+1]);if(p.mother)st.push([p.mother,c[1]+1])}return m}
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function gr(n){return n<2?'':(n===2?'grand':'great-'.repeat(n-2)+'grand')}
+function rel(a,b){
+ if(a===b)return 'That is the same person.';if(get(a).spouse===b)return 'They are husband and wife.';
+ var A=anc(a),B=anc(b),best=null;
+ for(var k in A)if(B[k]!==undefined&&(!best||A[k]+B[k]<best.t))best={k:k,x:A[k],y:B[k],t:A[k]+B[k]};
+ if(!best)return 'No blood relation found in this tree yet. Adding missing parents may connect them.';
+ var x=best.x,y=best.y,an=get(best.k).name,nm=get(a).name,nb=get(b).name;
+ if(x===0)return nm+' is a '+gr(y)+'parent of '+nb+'.';
+ if(y===0)return nb+' is a '+gr(x)+'parent of '+nm+'.';
+ if(x===1&&y===1)return nm+' and '+nb+' are brothers or sisters (common parent: '+an+').';
+ if(x===1||y===1){var o=Math.max(x,y);return (x===1?nb:nm)+' is an uncle or aunt'+(o>2?' ('+(o-2)+'× great)':'')+' of '+(x===1?nm:nb)+'. Common ancestor: '+an+'.'}
+ var c=Math.min(x,y)-1,r=Math.abs(x-y);
+ return 'They are '+ord(c)+' cousins'+(r?', '+r+' generation'+(r>1?'s':'')+' apart':'')+'. Common ancestor: '+an+'.'}
+function related(){
+ pop('<h2>How are we related?</h2><label>First person</label><select id="r1">'+opt('')+'</select><label>Second person</label><select id="r2">'+opt('')+'</select><p id="res" style="font-weight:bold"></p><div class="row"><button class="btn" id="f">Find</button><button class="btn alt" id="x">Close</button></div>');
+ $('#f').onclick=function(){var a=$('#r1').value,b=$('#r2').value;$('#res').textContent=(a&&b)?rel(a,b):'Choose two people.'}}
+/* ---------- Sign-in ---------- */
+function adminIn(){
+ pop('<h2>Admin sign-in</h2><p>Paste your GitHub access token. It stays in this browser only and lets this site save changes to the family tree. Never share it with anyone.</p><label>GitHub access token</label><input id="tk" type="password" autocomplete="off" value="'+esc(TOKEN)+'"><label>Admin key (the ADMIN_KEY you set in Cloudflare)</label><input id="ak" type="password" autocomplete="off" value="'+esc(AKEY)+'"><div class="row"><button class="btn" id="ok">Sign in</button><button class="btn alt" id="x">Cancel</button></div>');
+ $('#ok').onclick=function(){ss('ft-token',$('#tk').value.trim());ss('ft-key',$('#ak').value.trim());location.reload()}}
+function memberIn(){
+ pop('<h2>Member sign-in</h2><p>Enter the personal code the family admin gave you. After that you can suggest new people and changes. The admin checks each one before it appears in the tree.</p><label>Your code</label><input id="cd" autocapitalize="characters" autocomplete="off"><p class="err" id="er"></p><div class="row"><button class="btn" id="ok">Sign in</button><button class="btn alt" id="x">Cancel</button></div>');
+ $('#ok').onclick=async function(){CODE=$('#cd').value.trim().toUpperCase();try{var r=await wk('/verify',{method:'POST'});ss('ft-code',CODE);ss('ft-name',r.name);location.reload()}catch(e){CODE='';$('#er').textContent=e.message}}}
+function signOut(){['ft-token','ft-key','ft-code','ft-name'].forEach(function(k){ss(k,'')});location.reload()}
+/* ---------- Admin: suggestions & codes ---------- */
+function line(s){var p=s.person,n=function(i){var x=get(i);return x?x.name:''},bits=[];
+ if(p.born||p.died)bits.push(years(p));if(p.place)bits.push(p.place);if(p.father)bits.push('Father: '+n(p.father));if(p.mother)bits.push('Mother: '+n(p.mother));if(p.spouse)bits.push('Spouse: '+n(p.spouse));
+ return '<b>'+(s.kind==='add'?'Add ':'Change ')+esc(p.name)+'</b><br><small>'+esc(bits.join(' · '))+(p.notes?'<br>'+esc(p.notes):'')+'<br>Sent by '+esc(s.by)+'</small>'}
+async function suggestions(){
+ pop('<h2>Suggestions waiting</h2><div id="l"><p class="empty">Loading…</p></div><p class="err" id="er"></p><div class="row"><button class="btn alt" id="x">Close</button></div>');
+ try{var L=await wk('/suggestions',{},'admin');
+  $('#l').innerHTML=L.length?L.map(function(s){return '<div class="box" data-id="'+s.id+'">'+line(s)+'<div class="row"><button class="btn sm ap">Approve</button><button class="btn sm alt rj">Reject</button></div></div>'}).join(''):'<p class="empty">Nothing is waiting.</p>';
+  $('#l').onclick=async function(e){var bx=e.target.closest('.box');if(!bx||!(e.target.classList.contains('ap')||e.target.classList.contains('rj')))return;
+   var s=L.find(function(x){return x.id===bx.dataset.id});e.target.disabled=true;
+   try{if(e.target.classList.contains('ap'))await commit(function(a){return upsert(a,s.person)},'Approve: '+s.person.name);
+    await wk('/suggestions/'+s.id,{method:'DELETE'},'admin');bx.remove();render()}catch(er){e.target.disabled=false;$('#er').textContent=er.message}}
+ }catch(e){$('#l').innerHTML='';$('#er').textContent=e.message}}
+async function mine(){
+ pop('<h2>My changes</h2><p style="color:var(--mute)">Suggestions still waiting for the admin.</p><div id="l"><p class="empty">Loading…</p></div><p class="err" id="er"></p><div class="row"><button class="btn alt" id="x">Close</button></div>');
+ try{var L=await wk('/mine');$('#l').innerHTML=L.length?L.map(function(s){return '<div class="box" data-id="'+s.id+'">'+line(s)+'<div class="row"><button class="btn sm alt wd">Withdraw</button></div></div>'}).join(''):'<p class="empty">Nothing is waiting.</p>';
+  $('#l').onclick=async function(e){if(!e.target.classList.contains('wd'))return;var bx=e.target.closest('.box');try{await wk('/suggestions/'+bx.dataset.id,{method:'DELETE'});bx.remove()}catch(er){$('#er').textContent=er.message}}
+ }catch(e){$('#l').innerHTML='';$('#er').textContent=e.message}}
+async function codes(){
+ pop('<h2>Member codes</h2><p>Give each family member their own code. They enter it under “Member sign-in” in the menu. Remove a code to stop that person sending suggestions.</p><div id="l"><p class="empty">Loading…</p></div><label>Add a member</label><input id="nm" placeholder="Name"><p class="err" id="er"></p><div class="row"><button class="btn" id="ad">Create a code</button><button class="btn alt" id="x">Close</button></div>');
+ async function draw(){try{var L=await wk('/codes',{},'admin');$('#l').innerHTML=L.length?L.map(function(c){return '<div class="box" data-c="'+esc(c.code)+'"><b>'+esc(c.name)+'</b><br>Code: <b style="letter-spacing:2px;font-family:monospace">'+esc(c.code)+'</b><div class="row"><button class="btn sm alt rm">Remove</button></div></div>'}).join(''):'<p class="empty">No codes yet.</p>'}catch(e){$('#l').innerHTML='';$('#er').textContent=e.message}}
+ await draw();
+ $('#l').onclick=async function(e){if(!e.target.classList.contains('rm'))return;try{await wk('/codes/'+e.target.closest('.box').dataset.c,{method:'DELETE'},'admin');draw()}catch(er){$('#er').textContent=er.message}};
+ $('#ad').onclick=async function(){var n=$('#nm').value.trim();if(!n)return;try{await wk('/codes',{method:'POST',body:JSON.stringify({name:n})},'admin');$('#nm').value='';$('#er').textContent='';draw()}catch(e){$('#er').textContent=e.message}}}
+/* ---------- Backup ---------- */
+function backup(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));a.download='family-tree-backup.json';document.body.appendChild(a);a.click();a.remove()}
+function restore(){
+ pop('<h2>Load a backup file</h2><p>This replaces the whole tree with the file you choose.</p><input id="f" type="file" accept=".json,application/json"><p class="err" id="er"></p><div class="row"><button class="btn" id="ok">Load</button><button class="btn alt" id="x">Cancel</button></div>');
+ $('#ok').onclick=function(){var f=$('#f').files[0];if(!f)return;var r=new FileReader();r.onload=async function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;await commit(function(){return d},'Load backup');dlg.close();render()}catch(e){$('#er').textContent='That file could not be loaded.'}};r.readAsText(f)}}
+/* ---------- Menu ---------- */
+$('#menuBtn').onclick=function(){
+ var items=[];
+ if(TOKEN){items.push(['Suggestions waiting',suggestions],['Member codes',codes],['Load a backup file',restore])}
+ else if(CODE){items.push(['My changes',mine])}
+ items.push(['How are we related?',related],['Download a backup file',backup]);
+ items.push(TOKEN||CODE?['Sign out',signOut]:['Member sign-in',memberIn]);
+ if(!TOKEN)items.push(['Admin sign-in',adminIn]);
+ items.push(['About this site',function(){location.href='index.html'}]);
+ pop('<h2>Menu</h2><div class="row" style="flex-direction:column">'+items.map(function(it,i){return '<button class="btn alt" data-i="'+i+'">'+it[0]+'</button>'}).join('')+'<button class="btn alt" id="x">Close</button></div>');
+ dlg.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){items[+b.dataset.i][1]()}})};
+load();
+</script></body></html>
